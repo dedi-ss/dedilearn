@@ -11,6 +11,7 @@ import { FileText, FlaskConical, PlayCircle, Network, ListChecks, ArrowLeft, Arr
 import { CodeBlock } from "@/components/code-block";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { InteractiveSimulation } from "./interactive-simulation";
 
 // Helper function to get YouTube embed URL
 const getYoutubeEmbedUrl = (url: string) => {
@@ -79,21 +80,7 @@ const sectionDetails: any = {
         </Card>
       </div>
     ),
-    simulasi: (lesson: Lesson) => (
-       <div className="space-y-6 text-center">
-            <div className="flex justify-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <Network className="h-8 w-8" />
-                </div>
-            </div>
-            <h2 className="text-2xl font-bold">Simulasi Interaktif: Membangun Jaringan Virtual</h2>
-            <p className="text-muted-foreground">Drag-and-drop perangkat di bawah ini untuk membangun topologi jaringan bus. Hubungkan perangkat dan lihat bagaimana data mengalir!</p>
-             <div className="flex h-96 items-center justify-center rounded-lg border-2 border-dashed bg-secondary/50 p-4">
-                <p className="text-muted-foreground">Area Simulasi Jaringan (Segera Hadir)</p>
-            </div>
-            <Button>Mulai Simulasi</Button>
-        </div>
-    ),
+    simulasi: (lesson: Lesson) => <InteractiveSimulation />,
   },
   'subnetting-dan-cidr': {
      materi: (lesson: Lesson) => (
