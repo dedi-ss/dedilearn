@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "coding-module",
+      "description": "An abstract representation of coding.",
+      "imageUrl": "https://picsum.photos/seed/101/600/400",
+      "imageHint": "coding abstract"
+    },
+    {
+      "id": "ai-module",
+      "description": "An abstract representation of artificial intelligence.",
+      "imageUrl": "https://picsum.photos/seed/102/600/400",
+      "imageHint": "AI abstract"
+    },
+    {
+      "id": "compiler",
+      "description": "A terminal window showing code.",
+      "imageUrl": "https://picsum.photos/seed/103/600/400",
+      "imageHint": "code terminal"
+    },
+    {
+      "id": "ai-assistant",
+      "description": "A friendly robot assistant.",
+      "imageUrl": "https://picsum.photos/seed/104/600/400",
+      "imageHint": "robot assistant"
+    },
+    {
+      "id": "model-builder",
+      "description": "Building blocks representing a model.",
+      "imageUrl": "https://picsum.photos/seed/105/600/400",
+      "imageHint": "building blocks"
+    },
+    {
+      "id": "progress-tracking",
+      "description": "A chart showing upward progress.",
+      "imageUrl": "https://picsum.photos/seed/106/600/400",
+      "imageHint": "progress chart"
+    },
+    {
+      "id": "community-forum",
+      "description": "A group of people collaborating.",
+      "imageUrl": "https://picsum.photos/seed/107/600/400",
+      "imageHint": "team collaboration"
+    },
+    {
+      "id": "user-avatar",
+      "description": "A placeholder user avatar.",
+      "imageUrl": "https://picsum.photos/seed/99/100/100",
+      "imageHint": "person portrait"
+    }
+  ]
 }
