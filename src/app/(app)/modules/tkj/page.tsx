@@ -1,4 +1,6 @@
 
+"use client";
+
 import {
   Accordion,
   AccordionContent,
@@ -9,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { tkjModules } from "@/lib/data-tkj";
 import { BookOpen, Clock, FileText, FlaskConical, Network, PlayCircle } from "lucide-react";
+import Link from "next/link";
+import { slugify } from "@/lib/utils";
 
 export default function TkjModulesPage() {
   return (
@@ -38,8 +42,8 @@ export default function TkjModulesPage() {
             </CardHeader>
             <CardContent>
               <Accordion type="single" collapsible className="w-full">
-                {module.lessons.map((lesson, index) => (
-                  <AccordionItem value={`item-${index}`} key={lesson.title}>
+                {module.lessons.map((lesson) => (
+                  <AccordionItem value={slugify(lesson.title)} key={lesson.title}>
                     <AccordionTrigger className="font-medium hover:no-underline">
                       <div className="flex items-center gap-4">
                         <BookOpen className="h-5 w-5 text-primary" />
@@ -53,18 +57,21 @@ export default function TkjModulesPage() {
                         <span>Estimasi durasi: {lesson.duration}</span>
                       </div>
                       <div className="mt-4 flex flex-wrap gap-2">
-                        <Button variant="outline" size="sm">
-                            <FileText className="mr-2 h-4 w-4" />
-                            Materi Ajar
-                        </Button>
-                         <Button variant="outline" size="sm">
-                            <FlaskConical className="mr-2 h-4 w-4" />
-                            Praktikum
-                        </Button>
-                         <Button variant="outline" size="sm">
-                            <PlayCircle className="mr-2 h-4 w-4" />
-                            Simulasi
-                        </Button>
+                        <Link href={`/modules/tkj/${module.id}/${slugify(lesson.title)}/materi`} passHref>
+                            <Button variant="outline" size="sm" asChild>
+                                <span><FileText className="mr-2 h-4 w-4" />Materi Ajar</span>
+                            </Button>
+                        </Link>
+                         <Link href={`/modules/tkj/${module.id}/${slugify(lesson.title)}/praktikum`} passHref>
+                            <Button variant="outline" size="sm" asChild>
+                                <span><FlaskConical className="mr-2 h-4 w-4" />Praktikum</span>
+                            </Button>
+                        </Link>
+                         <Link href={`/modules/tkj/${module.id}/${slugify(lesson.title)}/simulasi`} passHref>
+                            <Button variant="outline" size="sm" asChild>
+                                <span><PlayCircle className="mr-2 h-4 w-4" />Simulasi</span>
+                            </Button>
+                        </Link>
                       </div>
                     </AccordionContent>
                   </AccordionItem>
