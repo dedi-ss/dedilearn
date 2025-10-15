@@ -22,19 +22,58 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Search, Save, ArrowUpDown } from "lucide-react";
-import { studentData } from "@/lib/data";
+import { studentData as initialStudentData } from "@/lib/data";
+import { useToast } from "@/hooks/use-toast";
 
-type Student = (typeof studentData)[0];
+type Student = (typeof initialStudentData)[0] & { score: number | null };
 type SortKey = keyof Student | 'no';
 
 export function PenilaianClient() {
+  const [students, setStudents] = React.useState<Student[]>(initialStudentData.map(s => ({...s})));
   const [searchTerm, setSearchTerm] = React.useState("");
   const [sortConfig, setSortConfig] = React.useState<{ key: SortKey; direction: 'ascending' | 'descending' } | null>({ key: 'no', direction: 'ascending' });
+  const { toast } = useToast();
+
+  const handleScoreChange = (studentId: number, newScore: string) => {
+    const scoreValue = newScore === "" ? null : Number(newScore);
+    setStudents(prevStudents => 
+      prevStudents.map(student => 
+        student.id === studentId ? { ...student, score: scoreValue } : student
+      )
+    );
+  };
+
+  const handleSave = (studentId: number) => {
+    setStudents(prevStudents => 
+      prevStudents.map(student => 
+        student.id === studentId && student.score !== null 
+        ? { ...student, status: 'Selesai' } 
+        : student
+      )
+    );
+    const student = students.find(s => s.id === studentId);
+    if (student && student.score !== null) {
+      toast({
+        title: "Penilaian Disimpan",
+        description: `Skor untuk ${student.name} telah berhasil disimpan.`,
+      });
+    }
+  };
+  
+  const handleSaveAll = () => {
+    // In a real app, this would be a batch update to the backend.
+    // For this simulation, we'll just show a success toast.
+    toast({
+        title: "Semua Perubahan Disimpan",
+        description: "Semua skor siswa yang diubah telah berhasil disimpan.",
+    });
+  }
+
 
   const filteredStudents = React.useMemo(() => 
-    studentData.filter((student) =>
+    students.filter((student) =>
       student.name.toLowerCase().includes(searchTerm.toLowerCase())
-    ), [searchTerm]);
+    ), [searchTerm, students]);
 
   const sortedStudents = React.useMemo(() => {
     let sortableItems = [...filteredStudents];
@@ -44,8 +83,8 @@ export function PenilaianClient() {
         let bValue: any;
 
         if (sortConfig.key === 'no') {
-          aValue = filteredStudents.indexOf(a);
-          bValue = filteredStudents.indexOf(b);
+          aValue = initialStudentData.findIndex(s => s.id === a.id);
+          bValue = initialStudentData.findIndex(s => s.id === b.id);
         } else {
           aValue = a[sortConfig.key as keyof Student];
           bValue = b[sortConfig.key as keyof Student];
@@ -77,9 +116,6 @@ export function PenilaianClient() {
   const getSortIcon = (key: SortKey) => {
     if (!sortConfig || sortConfig.key !== key) {
       return <ArrowUpDown className="ml-2 h-4 w-4 opacity-50" />;
-    }
-    if (sortConfig.direction === 'ascending') {
-      return <ArrowUpDown className="ml-2 h-4 w-4" />;
     }
     return <ArrowUpDown className="ml-2 h-4 w-4" />;
   };
@@ -168,20 +204,28 @@ export function PenilaianClient() {
                   </Button>
                 </TableHead>
                 <TableHead className="w-[150px]">Status</TableHead>
+                <TableHead className="w-[100px] text-right">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {sortedStudents.map((student, index) => (
                 <TableRow key={student.id}>
-                  <TableCell>{studentData.findIndex(s => s.id === student.id) + 1}</TableCell>
+                  <TableCell>{initialStudentData.findIndex(s => s.id === student.id) + 1}</TableCell>
                   <TableCell className="font-medium">{student.name}</TableCell>
                   <TableCell>
                     <Input
                       type="number"
-                      defaultValue={student.score ?? ""}
+                      value={student.score ?? ""}
+                      onChange={(e) => handleScoreChange(student.id, e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                            handleSave(student.id);
+                        }
+                      }}
                       placeholder="N/A"
                       className="h-8"
-                      disabled={student.status === "Selesai"}
+                      max={100}
+                      min={0}
                     />
                   </TableCell>
                   <TableCell>
@@ -191,12 +235,18 @@ export function PenilaianClient() {
                       }
                       className={
                         student.status === "Selesai"
-                          ? "bg-green-500/20 text-green-700 hover:bg-green-500/30"
+                          ? "bg-green-500/20 text-green-700 hover:bg-green-500/30 dark:bg-green-500/10 dark:text-green-400 dark:hover:bg-green-500/20"
                           : ""
                       }
                     >
                       {student.status}
                     </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="sm" onClick={() => handleSave(student.id)} disabled={student.score === null}>
+                        <Save className="h-4 w-4"/>
+                        <span className="sr-only">Simpan</span>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -205,9 +255,9 @@ export function PenilaianClient() {
         </CardContent>
       </Card>
       <div className="flex justify-end">
-        <Button>
+        <Button onClick={handleSaveAll}>
           <Save className="mr-2 h-4 w-4" />
-          Simpan Penilaian
+          Simpan Semua Penilaian
         </Button>
       </div>
     </div>
