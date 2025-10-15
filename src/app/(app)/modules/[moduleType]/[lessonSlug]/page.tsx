@@ -1,4 +1,6 @@
 
+"use client";
+
 import { codingModules, aiModules, type Module, type Lesson } from "@/lib/data";
 import { notFound, useSearchParams } from "next/navigation";
 import { LessonClient } from "./lesson-client";
@@ -11,10 +13,8 @@ type LessonPageParams = {
     moduleType: string;
     lessonSlug: string;
   };
-  searchParams: {
-    moduleId: string;
-  }
 };
+
 
 const getModuleData = (moduleType: string) => {
     switch (moduleType) {
@@ -27,9 +27,10 @@ const getModuleData = (moduleType: string) => {
     }
 }
 
-export default function LessonPage({ params, searchParams }: LessonPageParams) {
+export default function LessonPage({ params }: LessonPageParams) {
   const { moduleType, lessonSlug } = params;
-  const { moduleId } = searchParams;
+  const searchParams = useSearchParams();
+  const moduleId = searchParams.get('moduleId');
 
   const moduleData = getModuleData(moduleType);
 
@@ -58,3 +59,4 @@ export default function LessonPage({ params, searchParams }: LessonPageParams) {
     </div>
   );
 }
+
