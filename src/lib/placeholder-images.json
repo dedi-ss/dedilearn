@@ -57,8 +57,8 @@
     {
       "id": "app-logo",
       "description": "The application logo.",
-      "imageUrl": "https://images.unsplash.com/photo-1592424002063-837a7d3c7130?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-      "imageHint": "eagle emblem"
+      "imageUrl": "https://images.unsplash.com/photo-1618498082410-b4aa22193b38?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageHint": "tech logo"
     }
   ]
 }
