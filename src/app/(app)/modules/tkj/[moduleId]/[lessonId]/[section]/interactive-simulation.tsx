@@ -5,12 +5,12 @@ import React, { useState } from 'react';
 import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautiful-dnd';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Network, Server, Router, Switch, Laptop } from 'lucide-react';
+import { Network, Server, Router, ServerCog, Laptop } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const deviceIcons: { [key: string]: React.ReactNode } = {
   Router: <Router className="h-8 w-8" />,
-  Switch: <Switch className="h-8 w-8" />,
+  Switch: <ServerCog className="h-8 w-8" />,
   Server: <Server className="h-8 w-8" />,
   PC: <Laptop className="h-8 w-8" />,
 };
