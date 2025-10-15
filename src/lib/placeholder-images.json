@@ -3,44 +3,44 @@
     {
       "id": "coding-module",
       "description": "An abstract representation of coding.",
-      "imageUrl": "https://picsum.photos/seed/101/600/400",
-      "imageHint": "coding abstract"
+      "imageUrl": "https://picsum.photos/seed/201/600/400",
+      "imageHint": "network code"
     },
     {
       "id": "ai-module",
       "description": "An abstract representation of artificial intelligence.",
-      "imageUrl": "https://picsum.photos/seed/102/600/400",
-      "imageHint": "AI abstract"
+      "imageUrl": "https://picsum.photos/seed/202/600/400",
+      "imageHint": "AI network"
     },
     {
       "id": "compiler",
       "description": "A terminal window showing code.",
-      "imageUrl": "https://picsum.photos/seed/103/600/400",
-      "imageHint": "code terminal"
+      "imageUrl": "https://picsum.photos/seed/203/600/400",
+      "imageHint": "network terminal"
     },
     {
       "id": "ai-assistant",
       "description": "A friendly robot assistant.",
-      "imageUrl": "https://picsum.photos/seed/104/600/400",
-      "imageHint": "robot assistant"
+      "imageUrl": "https://picsum.photos/seed/204/600/400",
+      "imageHint": "network robot"
     },
     {
       "id": "model-builder",
       "description": "Building blocks representing a model.",
-      "imageUrl": "https://picsum.photos/seed/105/600/400",
-      "imageHint": "building blocks"
+      "imageUrl": "https://picsum.photos/seed/205/600/400",
+      "imageHint": "network structure"
     },
     {
       "id": "progress-tracking",
       "description": "A chart showing upward progress.",
-      "imageUrl": "https://picsum.photos/seed/106/600/400",
-      "imageHint": "progress chart"
+      "imageUrl": "https://picsum.photos/seed/206/600/400",
+      "imageHint": "server room"
     },
     {
       "id": "community-forum",
       "description": "A group of people collaborating.",
-      "imageUrl": "https://picsum.photos/seed/107/600/400",
-      "imageHint": "team collaboration"
+      "imageUrl": "https://picsum.photos/seed/207/600/400",
+      "imageHint": "network collaboration"
     },
     {
       "id": "user-avatar",
@@ -52,13 +52,13 @@
       "id": "tkj-module",
       "description": "An abstract representation of computer networks.",
       "imageUrl": "https://picsum.photos/seed/108/600/400",
-      "imageHint": "network abstract"
+      "imageHint": "network server"
     },
     {
       "id": "app-logo",
       "description": "The application logo.",
       "imageUrl": "https://picsum.photos/seed/logo/100/100",
-      "imageHint": "abstract logo"
+      "imageHint": "network logo"
     }
   ]
 }

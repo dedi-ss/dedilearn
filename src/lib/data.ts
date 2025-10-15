@@ -102,7 +102,7 @@ export const communityPosts = [
   {
     id: "post1",
     author: "Alex",
-    avatar: "https://picsum.photos/seed/p1/40/40",
+    avatar: "https://picsum.photos/seed/301/40/40",
     title: "Having trouble with Python function scope",
     timestamp: "2 hours ago",
     replies: 5,
@@ -111,7 +111,7 @@ export const communityPosts = [
   {
     id: "post2",
     author: "Brenda",
-    avatar: "https://picsum.photos/seed/p2/40/40",
+    avatar: "https://picsum.photos/seed/302/40/40",
     title: "What are some cool applications of Explainable AI (XAI)?",
     timestamp: "5 hours ago",
     replies: 12,
@@ -120,7 +120,7 @@ export const communityPosts = [
   {
     id: "post3",
     author: "Charlie",
-    avatar: "https://picsum.photos/seed/p3/40/40",
+    avatar: "https://picsum.photos/seed/303/40/40",
     title: "Project Idea: Text-based adventure game with a twist",
     timestamp: "1 day ago",
     replies: 8,
@@ -129,7 +129,7 @@ export const communityPosts = [
     {
     id: "post4",
     author: "Dana",
-    avatar: "https://picsum.photos/seed/p4/40/40",
+    avatar: "https://picsum.photos/seed/304/40/40",
     title: "How to handle API rate limits in my AI-powered app?",
     timestamp: "2 days ago",
     replies: 3,
