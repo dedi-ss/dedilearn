@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { tkjModules, type Lesson, type Module } from "@/lib/data-tkj";
@@ -6,7 +7,7 @@ import { slugify } from "@/lib/utils";
 import { notFound, useParams } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FileText, FlaskConical, PlayCircle, Network, ListChecks, ArrowLeft, ArrowRight, UploadCloud, Server, Route, ShieldCheck, Vlan } from "lucide-react";
+import { FileText, FlaskConical, PlayCircle, Network, ListChecks, ArrowLeft, ArrowRight, UploadCloud, Server, Route, ShieldCheck, Layers } from "lucide-react";
 import { CodeBlock } from "@/components/code-block";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -375,7 +376,7 @@ SW(config-if)# switchport access vlan 20`} className="mt-2"/>
        <div className="space-y-6 text-center">
             <div className="flex justify-center">
                 <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <Vlan className="h-8 w-8" />
+                    <Layers className="h-8 w-8" />
                 </div>
             </div>
             <h2 className="text-2xl font-bold">Simulator Konfigurasi VLAN</h2>
@@ -567,9 +568,3 @@ export default function LessonSectionPage() {
     </div>
   );
 }
-
-    
-
-    
-
-    
