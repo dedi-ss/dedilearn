@@ -28,7 +28,7 @@ export default function AppLayout({
               href="/dashboard"
               className="flex items-center gap-2 text-lg font-semibold md:text-base"
             >
-              {logo && <Image src={logo.imageUrl} alt="Dedi Learn" width={36} height={36} data-ai-hint={logo.imageHint} className="h-9 w-9"/>}
+              {logo && <Image src={logo.imageUrl} alt="Dedi Learn" width={32} height={32} data-ai-hint={logo.imageHint} className="h-8 w-8 rounded-full object-cover"/>}
               <span className="font-bold">Dedi Learn</span>
             </Link>
             <MainNav />
@@ -50,7 +50,7 @@ export default function AppLayout({
                   href="/dashboard"
                   className="flex items-center gap-2 text-lg font-semibold"
                 >
-                  {logo && <Image src={logo.imageUrl} alt="Dedi Learn" width={36} height={36} data-ai-hint={logo.imageHint} className="h-9 w-9"/>}
+                  {logo && <Image src={logo.imageUrl} alt="Dedi Learn" width={32} height={32} data-ai-hint={logo.imageHint} className="h-8 w-8 rounded-full object-cover"/>}
                   <span>Dedi Learn</span>
                 </Link>
                 <MainNav />
