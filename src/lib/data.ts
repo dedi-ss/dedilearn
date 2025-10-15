@@ -98,6 +98,12 @@ export const chartData = [
     { date: "Jun", "Coding": 80, "AI": 95 },
 ]
 
+export const completionOverviewData = [
+    { name: 'Coding', value: 3, fill: 'var(--color-Coding)' },
+    { name: 'AI', value: 2, fill: 'var(--color-AI)' },
+];
+
+
 export const communityPosts = [
   {
     id: "post1",
