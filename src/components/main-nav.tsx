@@ -2,7 +2,6 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Bot, BrainCircuit, Code, Box, LayoutDashboard, Terminal, TrendingUp, Users, Network } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -16,6 +15,7 @@ const menuItems = [
   { href: "/model-builder", label: "Model Builder" },
   { href: "/progress", label: "Progress" },
   { href: "/community", label: "Community" },
+  { href: "/penilaian", label: "Penilaian" },
 ]
 
 export function MainNav() {

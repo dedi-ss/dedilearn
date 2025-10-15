@@ -136,3 +136,16 @@ export const communityPosts = [
     content: "For the final AI project, I'm using an external API, but I keep hitting the rate limit during testing. What are some best practices for handling this? Caching? Backoff strategies?"
   }
 ];
+
+export const studentData = [
+  { id: 1, name: 'Adi Saputra', score: 85, status: 'Selesai' },
+  { id: 2, name: 'Budi Santoso', score: 92, status: 'Selesai' },
+  { id: 3, name: 'Cici Paramida', score: 78, status: 'Selesai' },
+  { id: 4, name: 'Dedi Kurniawan', score: null, status: 'Belum Selesai' },
+  { id: 5, name: 'Eka Lestari', score: 88, status: 'Selesai' },
+  { id: 6, name: 'Fitriani', score: 95, status: 'Selesai' },
+  { id: 7, name: 'Gilang Ramadhan', score: null, status: 'Belum Selesai' },
+  { id: 8, name: 'Heru Wibowo', score: 81, status: 'Selesai' },
+  { id: 9, name: 'Indah Permata', score: 76, status: 'Selesai' },
+  { id: 10, name: 'Joko Susilo', score: 90, status: 'Selesai' },
+];
