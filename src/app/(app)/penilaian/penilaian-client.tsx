@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -20,17 +21,69 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Search, Save } from "lucide-react";
+import { Search, Save, ArrowUpDown } from "lucide-react";
 import { studentData } from "@/lib/data";
 
 type Student = (typeof studentData)[0];
+type SortKey = keyof Student | 'no';
 
 export function PenilaianClient() {
   const [searchTerm, setSearchTerm] = React.useState("");
-  
-  const filteredStudents = studentData.filter((student) =>
-    student.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const [sortConfig, setSortConfig] = React.useState<{ key: SortKey; direction: 'ascending' | 'descending' } | null>({ key: 'no', direction: 'ascending' });
+
+  const filteredStudents = React.useMemo(() => 
+    studentData.filter((student) =>
+      student.name.toLowerCase().includes(searchTerm.toLowerCase())
+    ), [searchTerm]);
+
+  const sortedStudents = React.useMemo(() => {
+    let sortableItems = [...filteredStudents];
+    if (sortConfig !== null) {
+      sortableItems.sort((a, b) => {
+        let aValue: any;
+        let bValue: any;
+
+        if (sortConfig.key === 'no') {
+          aValue = filteredStudents.indexOf(a);
+          bValue = filteredStudents.indexOf(b);
+        } else {
+          aValue = a[sortConfig.key as keyof Student];
+          bValue = b[sortConfig.key as keyof Student];
+        }
+
+        if (aValue === null) return 1;
+        if (bValue === null) return -1;
+        
+        if (aValue < bValue) {
+          return sortConfig.direction === 'ascending' ? -1 : 1;
+        }
+        if (aValue > bValue) {
+          return sortConfig.direction === 'ascending' ? 1 : -1;
+        }
+        return 0;
+      });
+    }
+    return sortableItems;
+  }, [filteredStudents, sortConfig]);
+
+  const requestSort = (key: SortKey) => {
+    let direction: 'ascending' | 'descending' = 'ascending';
+    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
+      direction = 'descending';
+    }
+    setSortConfig({ key, direction });
+  };
+
+  const getSortIcon = (key: SortKey) => {
+    if (!sortConfig || sortConfig.key !== key) {
+      return <ArrowUpDown className="ml-2 h-4 w-4 opacity-50" />;
+    }
+    if (sortConfig.direction === 'ascending') {
+      return <ArrowUpDown className="ml-2 h-4 w-4" />;
+    }
+    return <ArrowUpDown className="ml-2 h-4 w-4" />;
+  };
+
 
   return (
     <div className="space-y-8">
@@ -96,16 +149,31 @@ export function PenilaianClient() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[50px]">No</TableHead>
-                <TableHead>Nama Siswa</TableHead>
-                <TableHead className="w-[150px]">Skor</TableHead>
+                <TableHead className="w-[80px]">
+                  <Button variant="ghost" onClick={() => requestSort('no')}>
+                    No
+                    {getSortIcon('no')}
+                  </Button>
+                </TableHead>
+                <TableHead>
+                   <Button variant="ghost" onClick={() => requestSort('name')}>
+                    Nama Siswa
+                    {getSortIcon('name')}
+                  </Button>
+                </TableHead>
+                <TableHead className="w-[150px]">
+                  <Button variant="ghost" onClick={() => requestSort('score')}>
+                    Skor
+                    {getSortIcon('score')}
+                  </Button>
+                </TableHead>
                 <TableHead className="w-[150px]">Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredStudents.map((student, index) => (
+              {sortedStudents.map((student, index) => (
                 <TableRow key={student.id}>
-                  <TableCell>{index + 1}</TableCell>
+                  <TableCell>{studentData.findIndex(s => s.id === student.id) + 1}</TableCell>
                   <TableCell className="font-medium">{student.name}</TableCell>
                   <TableCell>
                     <Input
