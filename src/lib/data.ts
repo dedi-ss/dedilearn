@@ -76,32 +76,11 @@ export const aiModules: Module[] = [
   },
 ];
 
-export const progressData = {
-  coding: [
-    { module: "Complex Programs", completed: 80, current: true },
-    { module: "Real-World Problems", completed: 45, current: false },
-    { module: "Digital Products", completed: 10, current: false },
-  ],
-  ai: [
-    { module: "Foundations", completed: 95, current: true },
-    { module: "Critical Evaluation", completed: 60, current: false },
-    { module: "Building with AI", completed: 25, current: false },
-  ],
-};
-
 export const chartData = [
-    { date: "Jan", "Coding": 20, "AI": 30 },
-    { date: "Feb", "Coding": 35, "AI": 45 },
-    { date: "Mar", "Coding": 50, "AI": 55 },
-    { date: "Apr", "Coding": 60, "AI": 70 },
-    { date: "May", "Coding": 75, "AI": 80 },
-    { date: "Jun", "Coding": 80, "AI": 95 },
-]
-
-export const completionOverviewData = [
-    { name: 'Coding', value: 3, fill: 'var(--color-Coding)' },
-    { name: 'AI', value: 2, fill: 'var(--color-AI)' },
-    { name: 'TKJ', value: 1, fill: 'var(--color-TKJ)' },
+    { date: "Jan", "Coding": 20, "AI": 30, "TKJ": 10 },
+    { date: "Feb", "Coding": 35, "AI": 45, "TKJ": 25 },
+    { date: "Mar", "Coding": 50, "AI": 55, "TKJ": 40 },
+    { date: "Apr", "Coding": 60, "AI": 70, "TKJ": 50 },
+    { date: "May", "Coding": 75, "AI": 80, "TKJ": 70 },
+    { date: "Jun", "Coding": 80, "AI": 95, "TKJ": 85 },
 ];
-
-    

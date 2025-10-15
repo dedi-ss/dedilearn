@@ -99,41 +99,40 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProgress",
       "type": "object",
-      "description": "Represents a user's progress in a specific module.",
+      "description": "Represents a user's progress in a specific lesson of a module.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the user progress entry."
-        },
         "userId": {
           "type": "string",
           "description": "Reference to User. (Relationship: User 1:N UserProgress)"
         },
         "moduleId": {
           "type": "string",
-          "description": "Reference to either CodingModule or AiModule. (Relationship: CodingModule/AiModule 1:N UserProgress)"
+          "description": "Reference to a specific module (e.g., cm1, aim2, tkj1)."
         },
         "moduleType": {
           "type": "string",
-          "description": "Type of module ('coding' or 'ai')."
+          "description": "Type of module ('coding', 'ai', or 'tkj')."
+        },
+        "lessonId": {
+          "type": "string",
+          "description": "Slugified title of the lesson completed."
         },
         "completed": {
           "type": "boolean",
-          "description": "Indicates if the module is completed."
+          "description": "Indicates if the lesson is completed."
         },
-        "lastAccessed": {
-          "type": "string",
-          "description": "Timestamp of last access.",
-          "format": "date-time"
+        "timestamp": {
+          "type": "object",
+          "description": "Timestamp of when the lesson was completed."
         }
       },
       "required": [
-        "id",
         "userId",
         "moduleId",
         "moduleType",
+        "lessonId",
         "completed",
-        "lastAccessed"
+        "timestamp"
       ]
     },
     "ForumPost": {
@@ -202,6 +201,26 @@
         }
       },
       {
+        "path": "/users/{userId}/progress/{progressId}",
+        "definition": {
+          "entityName": "UserProgress",
+          "schema": {
+            "$ref": "#/backend/entities/UserProgress"
+          },
+          "description": "Stores user progress for each lesson. Only the user (identified by 'userId') can read/write their own progress. 'progressId' can be auto-generated.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            },
+            {
+              "name": "progressId",
+              "description": "Unique identifier for the user progress entry."
+            }
+          ]
+        }
+      },
+      {
         "path": "/coding_modules/{moduleId}",
         "definition": {
           "entityName": "CodingModule",
@@ -234,26 +253,6 @@
         }
       },
       {
-        "path": "/users/{userId}/progress/{progressId}",
-        "definition": {
-          "entityName": "UserProgress",
-          "schema": {
-            "$ref": "#/backend/entities/UserProgress"
-          },
-          "description": "Stores user progress for each module.  Only the user (identified by 'userId') can read/write their own progress. 'moduleId' refers to either a CodingModule or an AiModule.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The Firebase Auth UID of the user."
-            },
-            {
-              "name": "progressId",
-              "description": "Unique identifier for the user progress entry."
-            }
-          ]
-        }
-      },
-      {
         "path": "/forum_posts/{postId}",
         "definition": {
           "entityName": "ForumPost",
@@ -270,7 +269,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability for the CodeAI Academy application. User data is stored in a dedicated collection, enabling easy management of user profiles and roles. Coding and AI modules are stored in separate collections to accommodate different types of learning content. User progress is tracked within each user's document, providing a clear view of individual student performance. The community forum uses a top-level collection for posts, ensuring accessibility and discoverability.\n\nTo achieve Authorization Independence, denormalization is employed for collaborative data (though not explicitly required in the initial schema).  If collaborative coding projects were to be introduced, the user 'role' information would be denormalized into project documents, eliminating the need for `get()` calls in security rules.\n\nThe structure supports required QAPs by:\n\n*   Segregation:  Different data types (user profiles, modules, forum posts) are stored in separate collections, allowing for distinct security rules tailored to each data type.\n*   Path-Based Ownership: User-specific data (like UserProgress) is stored under the `/users/{userId}` path, simplifying ownership-based security rules.  If collaborative features were added (hypothetically, a 'group projects' feature), a membership map (`members: {uid: role}`) within the project document would be used to manage access, with the user's role denormalized from the `/users/{userId}` document for authorization independence."
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability for the CodeAI Academy application. User data is stored in a dedicated collection, enabling easy management of user profiles and roles. Coding and AI modules are stored in separate collections to accommodate different types of learning content. User progress is tracked within each user's document as a subcollection, providing a clear view of individual student performance. The community forum uses a top-level collection for posts, ensuring accessibility and discoverability.\n\nTo achieve Authorization Independence, denormalization is employed for collaborative data (though not explicitly required in the initial schema).  If collaborative coding projects were to be introduced, the user 'role' information would be denormalized into project documents, eliminating the need for `get()` calls in security rules.\n\nThe structure supports required QAPs by:\n\n*   Segregation:  Different data types (user profiles, modules, forum posts) are stored in separate collections, allowing for distinct security rules tailored to each data type.\n*   Path-Based Ownership: User-specific data (like UserProgress) is stored under the `/users/{userId}` path, simplifying ownership-based security rules.  If collaborative features were added (hypothetically, a 'group projects' feature), a membership map (`members: {uid: role}`) within the project document would be used to manage access, with the user's role denormalized from the `/users/{userId}` document for authorization independence."
   }
 }
-    
