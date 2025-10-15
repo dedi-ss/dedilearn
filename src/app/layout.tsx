@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
-import { SeedDatabaseButton } from '@/lib/seed-db';
+import { SeedDatabaseButton } from '@/lib/seed-db.tsx';
 
 export const metadata: Metadata = {
   title: 'Dedi Learn',
@@ -25,9 +25,9 @@ export default function RootLayout({
       <body className={cn("font-body antialiased")}>
         <FirebaseClientProvider>
           {children}
+          <Toaster />
+          {process.env.NODE_ENV === 'development' && <SeedDatabaseButton />}
         </FirebaseClientProvider>
-        <Toaster />
-        {process.env.NODE_ENV === 'development' && <SeedDatabaseButton />}
       </body>
     </html>
   );

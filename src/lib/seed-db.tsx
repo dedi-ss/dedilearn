@@ -2,7 +2,7 @@
 "use client";
 
 import { useFirestore } from "@/firebase";
-import { writeBatch, doc, collection } from "firebase/firestore";
+import { writeBatch, doc } from "firebase/firestore";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
