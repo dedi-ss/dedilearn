@@ -115,45 +115,6 @@ export type CommunityPost = {
   content: string;
 };
 
-export const communityPosts: CommunityPost[] = [
-  {
-    id: "post1",
-    author: "Alex",
-    avatar: "https://picsum.photos/seed/301/40/40",
-    title: "Mengalami kesulitan dengan scope fungsi Python",
-    timestamp: "2 jam yang lalu",
-    replies: 5,
-    content: "Saya mencoba mengubah variabel global dari dalam sebuah fungsi, tetapi tidak berfungsi seperti yang diharapkan. Adakah yang bisa menjelaskan alasannya dan menyarankan solusi? Ini potongan kode saya..."
-  },
-  {
-    id: "post2",
-    author: "Brenda",
-    avatar: "https://picsum.photos/seed/302/40/40",
-    title: "Apa saja aplikasi keren dari Explainable AI (XAI)?",
-    timestamp: "5 jam yang lalu",
-    replies: 12,
-    content: "Kami baru saja membahas XAI di modul AI, dan saya terpesona dengan konsepnya. Apa saja contoh nyata di mana XAI membuat perbedaan? Terutama di bidang seperti kesehatan atau keuangan."
-  },
-  {
-    id: "post3",
-    author: "Charlie",
-    avatar: "https://picsum.photos/seed/303/40/40",
-    title: "Ide Proyek: Game petualangan berbasis teks dengan sentuhan unik",
-    timestamp: "1 hari yang lalu",
-    replies: 8,
-    content: "Saya memulai proyek akhir 'Pemecahan Masalah Dunia Nyata' dan berpikir untuk membuat game petualangan berbasis teks. Saya ingin menambahkan fitur unik tetapi kehabisan ide. Ada yang mau bertukar pikiran?"
-  },
-    {
-    id: "post4",
-    author: "Dana",
-    avatar: "https://picsum.photos/seed/304/40/40",
-    title: "Bagaimana cara menangani batas tarif API di aplikasi bertenaga AI saya?",
-    timestamp: "2 hari yang lalu",
-    replies: 3,
-    content: "Untuk proyek AI terakhir, saya menggunakan API eksternal, tetapi saya terus mencapai batas tarif saat pengujian. Apa saja praktik terbaik untuk menanganinya? Caching? Strategi backoff?"
-  }
-];
-
 export const studentData = [
   { id: 1, name: 'Adi Saputra', score: 85, status: 'Selesai' },
   { id: 2, name: 'Budi Santoso', score: 92, status: 'Selesai' },

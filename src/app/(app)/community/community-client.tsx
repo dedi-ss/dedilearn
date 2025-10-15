@@ -1,11 +1,14 @@
+
 "use client";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { communityPosts as initialPosts, type CommunityPost } from "@/lib/data";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useCollection, useFirestore, useUser, useMemoFirebase } from "@/firebase";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { collection, serverTimestamp, query, orderBy } from "firebase/firestore";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -35,9 +38,12 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { MessageSquare, PlusCircle } from "lucide-react";
+import { MessageSquare, PlusCircle, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatDistanceToNow } from 'date-fns';
+
 
 const postSchema = z.object({
   title: z.string().min(5, { message: "Judul harus lebih dari 5 karakter." }),
@@ -45,9 +51,17 @@ const postSchema = z.object({
 });
 
 export function CommunityClient() {
-  const [posts, setPosts] = useState<CommunityPost[]>(initialPosts);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
+  const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+
+  const postsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, "forum_posts"), orderBy("timestamp", "desc"));
+  }, [firestore]);
+  
+  const { data: posts, isLoading: isLoadingPosts } = useCollection(postsQuery);
 
   const form = useForm<z.infer<typeof postSchema>>({
     resolver: zodResolver(postSchema),
@@ -57,18 +71,29 @@ export function CommunityClient() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof postSchema>) {
-    const newPost: CommunityPost = {
-      id: `post${posts.length + 1}`,
-      author: "Student",
-      avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  async function onSubmit(values: z.infer<typeof postSchema>) {
+    if (!user) {
+      toast({
+        variant: "destructive",
+        title: "Anda harus login",
+        description: "Silakan login untuk membuat postingan baru.",
+      });
+      return;
+    }
+
+    const newPost = {
+      authorId: user.uid,
+      authorName: user.displayName || user.email || "Anonymous",
       title: values.title,
-      timestamp: "Baru saja",
-      replies: 0,
       content: values.content,
+      timestamp: serverTimestamp(),
+      replies: 0,
     };
 
-    setPosts([newPost, ...posts]);
+    if (!firestore) return;
+    const postsCollection = collection(firestore, "forum_posts");
+    addDocumentNonBlocking(postsCollection, newPost);
+
     form.reset();
     setIsDialogOpen(false);
     toast({
@@ -76,6 +101,14 @@ export function CommunityClient() {
       description: "Postingan baru Anda telah ditambahkan ke forum.",
     });
   }
+
+  const formatTimestamp = (timestamp: any) => {
+    if (!timestamp) return 'Baru saja';
+    // The timestamp from Firestore might be a Firestore Timestamp object.
+    // We convert it to a JavaScript Date object.
+    const date = timestamp.toDate();
+    return `${formatDistanceToNow(date)} ago`;
+  };
 
   return (
     <>
@@ -90,7 +123,7 @@ export function CommunityClient() {
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button>
+            <Button disabled={isUserLoading || !user}>
               <PlusCircle className="mr-2 h-4 w-4" />
               Buat Postingan Baru
             </Button>
@@ -149,24 +182,50 @@ export function CommunityClient() {
       </div>
 
       <div className="space-y-6">
-        {posts.map((post) => (
+        {isLoadingPosts && (
+          Array.from({ length: 3 }).map((_, i) => (
+            <Card key={i}>
+              <CardHeader>
+                <div className="flex items-center gap-4">
+                  <Skeleton className="h-10 w-10 rounded-full" />
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-[150px]" />
+                    <Skeleton className="h-4 w-[100px]" />
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-5 w-3/4 mb-2" />
+                <Skeleton className="h-4 w-full" />
+                 <Skeleton className="h-4 w-full mt-1" />
+              </CardContent>
+              <CardFooter>
+                  <Skeleton className="h-5 w-[120px]" />
+              </CardFooter>
+            </Card>
+          ))
+        )}
+        {!isLoadingPosts && posts && posts.length === 0 && (
+            <Card className="text-center">
+                <CardHeader>
+                    <CardTitle>Belum ada postingan</CardTitle>
+                    <CardDescription>Jadilah yang pertama memulai diskusi!</CardDescription>
+                </CardHeader>
+            </Card>
+        )}
+        {!isLoadingPosts && posts && posts.map((post: any) => (
           <Card key={post.id}>
             <CardHeader>
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <Avatar>
-                    <Image
-                      src={post.avatar}
-                      alt={post.author}
-                      width={40}
-                      height={40}
-                    />
-                    <AvatarFallback>{post.author.charAt(0)}</AvatarFallback>
+                    {/* Placeholder for user avatar - could be fetched based on authorId */}
+                    <AvatarFallback>{post.authorName?.charAt(0) || 'A'}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="font-semibold">{post.author}</p>
+                    <p className="font-semibold">{post.authorName}</p>
                     <p className="text-sm text-muted-foreground">
-                      {post.timestamp}
+                       {formatTimestamp(post.timestamp)}
                     </p>
                   </div>
                 </div>
@@ -180,7 +239,7 @@ export function CommunityClient() {
               <CardTitle className="mb-2 font-headline text-xl">
                 {post.title}
               </CardTitle>
-              <CardDescription className="line-clamp-2">
+              <CardDescription className="line-clamp-2 text-base text-card-foreground">
                 {post.content}
               </CardDescription>
             </CardContent>
