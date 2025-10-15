@@ -88,7 +88,6 @@ export function CommunityClient() {
       title: values.title,
       content: values.content,
       timestamp: serverTimestamp(),
-      replies: 0,
     };
 
     if (!firestore) return;
@@ -105,8 +104,6 @@ export function CommunityClient() {
 
   const formatTimestamp = (timestamp: any) => {
     if (!timestamp) return 'Baru saja';
-    // The timestamp from Firestore might be a Firestore Timestamp object.
-    // We convert it to a JavaScript Date object.
     const date = timestamp.toDate();
     return `${formatDistanceToNow(date)} ago`;
   };
@@ -220,7 +217,6 @@ export function CommunityClient() {
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <Avatar>
-                    {/* Placeholder for user avatar - could be fetched based on authorId */}
                     <AvatarFallback>{post.authorName?.charAt(0) || 'A'}</AvatarFallback>
                   </Avatar>
                   <div>
@@ -230,19 +226,17 @@ export function CommunityClient() {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <MessageSquare className="h-4 w-4" />
-                  <span>{post.replies}</span>
-                </div>
               </div>
             </CardHeader>
             <CardContent>
-              <CardTitle className="mb-2 font-headline text-xl">
-                {post.title}
-              </CardTitle>
-              <CardDescription className="line-clamp-2 text-base text-card-foreground">
-                {post.content}
-              </CardDescription>
+              <Link href={`/community/${post.id}`} className="block">
+                <CardTitle className="mb-2 font-headline text-xl hover:underline">
+                  {post.title}
+                </CardTitle>
+                <CardDescription className="line-clamp-2 text-base text-card-foreground">
+                  {post.content}
+                </CardDescription>
+              </Link>
             </CardContent>
             <CardFooter>
               <Link href={`/community/${post.id}`}>

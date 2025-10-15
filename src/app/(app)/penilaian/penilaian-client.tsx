@@ -45,7 +45,6 @@ export function PenilaianClient() {
 
   const usersQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    // Query to get only users with the 'student' role
     return collection(firestore, "users");
   }, [firestore]);
 
@@ -68,6 +67,11 @@ export function PenilaianClient() {
     }
   }, [rawStudents]);
   
+  const studentListForSorting = React.useMemo(() => {
+    if (!rawStudents) return [];
+    return rawStudents.filter((user: any) => user.role === 'student');
+  }, [rawStudents]);
+
 
   const handleScoreChange = (studentId: string, newScore: string) => {
     const scoreValue = newScore === "" ? null : Number(newScore);
@@ -85,7 +89,6 @@ export function PenilaianClient() {
     const studentRef = doc(firestore, "users", studentId);
     updateDocumentNonBlocking(studentRef, { score: student.score });
     
-    // Optimistically update the status in the UI
     setStudents(prevStudents => 
       prevStudents.map(s => 
         s.id === studentId ? { ...s, status: 'Selesai' as 'Selesai' | 'Belum Selesai' } : s
@@ -101,9 +104,12 @@ export function PenilaianClient() {
   const handleSaveAll = () => {
     if (!firestore) return;
     students.forEach(student => {
-        if (student.score !== null) {
-            const studentRef = doc(firestore, "users", student.id);
-            updateDocumentNonBlocking(studentRef, { score: student.score });
+        if (student.score !== null && student.score !== undefined) {
+             const originalStudent = rawStudents?.find((s: any) => s.id === student.id);
+             if (originalStudent && originalStudent.score !== student.score) {
+                const studentRef = doc(firestore, "users", student.id);
+                updateDocumentNonBlocking(studentRef, { score: student.score });
+             }
         }
     });
     toast({
@@ -125,8 +131,8 @@ export function PenilaianClient() {
         let bValue: any;
 
         if (sortConfig.key === 'no') {
-          aValue = students.findIndex(s => s.id === a.id);
-          bValue = students.findIndex(s => s.id === b.id);
+          aValue = studentListForSorting.findIndex(s => s.id === a.id);
+          bValue = studentListForSorting.findIndex(s => s.id === b.id);
         } else {
           aValue = a[sortConfig.key as keyof Student];
           bValue = b[sortConfig.key as keyof Student];
@@ -145,7 +151,7 @@ export function PenilaianClient() {
       });
     }
     return sortableItems;
-  }, [filteredStudents, sortConfig, students]);
+  }, [filteredStudents, sortConfig, studentListForSorting]);
 
   const requestSort = (key: SortKey) => {
     let direction: 'ascending' | 'descending' = 'ascending';
@@ -262,7 +268,7 @@ export function PenilaianClient() {
               ) : (
                 sortedStudents.map((student, index) => (
                   <TableRow key={student.id}>
-                    <TableCell>{students.findIndex(s => s.id === student.id) + 1}</TableCell>
+                    <TableCell>{studentListForSorting.findIndex(s => s.id === student.id) + 1}</TableCell>
                     <TableCell className="font-medium">{student.fullName}</TableCell>
                     <TableCell>
                       <Input
@@ -316,5 +322,3 @@ export function PenilaianClient() {
     </div>
   );
 }
-
-    
