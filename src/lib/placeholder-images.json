@@ -53,6 +53,12 @@
       "description": "An abstract representation of computer networks.",
       "imageUrl": "https://picsum.photos/seed/108/600/400",
       "imageHint": "network abstract"
+    },
+    {
+      "id": "app-logo",
+      "description": "The application logo.",
+      "imageUrl": "https://picsum.photos/seed/logo/100/100",
+      "imageHint": "abstract logo"
     }
   ]
 }
