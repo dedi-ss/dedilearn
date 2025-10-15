@@ -5,12 +5,12 @@ import React, { useState } from 'react';
 import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautiful-dnd';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Network, Server, Router, SwitchCamera, Laptop } from 'lucide-react';
+import { Network, Server, Router, Switch, Laptop } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const deviceIcons: { [key: string]: React.ReactNode } = {
   Router: <Router className="h-8 w-8" />,
-  Switch: <SwitchCamera className="h-8 w-8" />,
+  Switch: <Switch className="h-8 w-8" />,
   Server: <Server className="h-8 w-8" />,
   PC: <Laptop className="h-8 w-8" />,
 };
@@ -61,15 +61,12 @@ export function InteractiveSimulation() {
   return (
     <DragDropContext onDragEnd={onDragEnd}>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
-        <Droppable droppableId="toolbox">
+        <Droppable droppableId="toolbox" isDropDisabled={true}>
           {(provided, snapshot) => (
             <Card
               ref={provided.innerRef}
               {...provided.droppableProps}
-              className={cn(
-                'lg:col-span-1',
-                snapshot.isDraggingOver ? 'bg-primary/10' : ''
-              )}
+              className='lg:col-span-1'
             >
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 font-headline text-xl"><Network className="h-5 w-5" /> Toolbox</CardTitle>
@@ -125,12 +122,15 @@ export function InteractiveSimulation() {
                  <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                   {canvasDevices.map((device, index) => (
                     <Draggable key={device.id} draggableId={device.id} index={index}>
-                      {(provided) => (
+                      {(provided, snapshot) => (
                         <div
                           ref={provided.innerRef}
                           {...provided.draggableProps}
                           {...provided.dragHandleProps}
-                          className="flex flex-col items-center gap-2 rounded-lg border bg-card p-4 text-center shadow-sm"
+                          className={cn(
+                            "flex flex-col items-center gap-2 rounded-lg border bg-card p-4 text-center shadow-sm",
+                            snapshot.isDragging ? 'ring-2 ring-primary' : ''
+                          )}
                         >
                           {device.icon}
                           <span className="text-xs font-medium">{device.name}</span>

@@ -532,7 +532,7 @@ export default function LessonSectionPage() {
     };
 
     try {
-        await addDocumentNonBlocking(progressRef, progressDoc);
+        addDocumentNonBlocking(progressRef, progressDoc);
         toast({
             title: "Pelajaran Selesai!",
             description: `Anda telah menyelesaikan "${lesson?.title}".`,
