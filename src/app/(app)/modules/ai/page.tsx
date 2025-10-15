@@ -7,6 +7,9 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { aiModules } from "@/lib/data";
 import { BrainCircuit, Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { slugify } from "@/lib/utils";
 
 export default function AiModulesPage() {
   return (
@@ -39,9 +42,14 @@ export default function AiModulesPage() {
                     </AccordionTrigger>
                     <AccordionContent className="space-y-4 pl-10">
                        <p className="text-muted-foreground">{lesson.description}</p>
-                      <div className="flex items-center text-sm text-muted-foreground">
-                        <Clock className="mr-2 h-4 w-4" />
-                        <span>Estimated duration: {lesson.duration}</span>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center text-sm text-muted-foreground">
+                          <Clock className="mr-2 h-4 w-4" />
+                          <span>Estimated duration: {lesson.duration}</span>
+                        </div>
+                        <Link href={`/modules/ai/${slugify(lesson.title)}?moduleId=${module.id}`} passHref>
+                            <Button>Start Lesson</Button>
+                        </Link>
                       </div>
                     </AccordionContent>
                   </AccordionItem>
