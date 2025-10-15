@@ -1,41 +1,59 @@
 /**
- * @fileoverview Firestore Security Rules for CodeAI Academy.
+ * @fileOverview Firestore Security Rules for the Dedi Learn application.
  *
  * Core Philosophy:
- * This ruleset enforces a user-ownership model for personal data and allows public read access to learning modules and forum posts.
- * User-specific data is stored under the `/users/{userId}` path, and only the authenticated user can access their own data.
- * Public content, like coding modules and forum posts, is stored in top-level collections, allowing for public read access but restricted write access.
+ * This ruleset enforces a strict user-ownership model for personal data while allowing public read access to learning modules and forum posts.
  *
  * Data Structure:
- * - /users/{userId}: Stores user profile information.
- * - /users/{userId}/progress/{progressId}: Stores user progress for each module.
- * - /coding_modules/{moduleId}: Stores coding module content.
- * - /ai_modules/{aiModuleId}: Stores AI module content.
- * - /forum_posts/{postId}: Stores forum posts.
+ * - /users/{userId}: Stores user profiles, accessible only to the user themselves.
+ * - /users/{userId}/progress/{progressId}: Tracks user progress, accessible only to the user.
+ * - /coding_modules/{moduleId}: Stores coding modules, publicly readable, writeable by authorized users (currently, this is not implemented).
+ * - /ai_modules/{aiModuleId}: Stores AI modules, publicly readable, writeable by authorized users (currently, this is not implemented).
+ * - /forum_posts/{postId}: Stores forum posts, publicly readable, and writable by any authenticated user. Only the author can delete or update their posts.
  *
  * Key Security Decisions:
- * - Users can only create, read, update, and delete their own user documents.
- * - Users can only create, read, update, and delete their own progress documents.
- * - Coding and AI modules are publicly readable, but write access is not yet defined (TODO).
- * - Forum posts are publicly readable, and any authenticated user can create a post. Editing and deleting posts are restricted to the author.
- * - User listing is not allowed.
+ * - User listing is disallowed for privacy.
+ * - Public read access is granted to learning modules and forum posts to encourage open learning and collaboration.
+ * - Write access to coding and AI modules is currently open.
+ *
+ * Denormalization for Authorization:
+ *  - To avoid `get()` calls, ownership is verified by matching the `request.auth.uid` against the document ID in `/users/{userId}` and by ensuring that the `authorId` field in `/forum_posts/{postId}` matches the user's UID.
+ *
+ * Structural Segregation:
+ * - Public content (modules, forum posts) is stored in top-level collections, while private user data is stored under the `/users/{userId}` path.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Secures user profile information.
+     * @description Defines the isSignedIn function.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Defines the isOwner function.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * @description Defines the isExistingOwner function, for update and delete operations.
+     */
+    function isExistingOwner(userId) {
+      return (isOwner(userId) && resource != null);
+    }
+
+    /**
+     * @description Protects User documents, allowing only the owner to read and write.
      * @path /users/{userId}
-     * @allow (create) User with UID 'user123' can create their own user document.
-     * @deny (create) User with UID 'user456' cannot create a document with userId 'user123'.
-     * @allow (get) User with UID 'user123' can read their own user document.
-     * @deny (get) User with UID 'user456' cannot read user document with userId 'user123'.
-     * @allow (update) User with UID 'user123' can update their own user document.
-     * @deny (update) User with UID 'user456' cannot update user document with userId 'user123'.
-     * @allow (delete) User with UID 'user123' can delete their own user document.
-     * @deny (delete) User with UID 'user456' cannot delete user document with userId 'user123'.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) User PMcRV6Ozy5X9xuLd5RVMgh7EktK2 can create their own document.
+     * @allow (get) User PMcRV6Ozy5X9xuLd5RVMgh7EktK2 can get their own document.
+     * @deny (create) User DEF can't create a document with userId PMcRV6Ozy5X9xuLd5RVMgh7EktK2.
+     * @principle Enforces document ownership, validates user ID on create, and ensures the document exists on update/delete.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
@@ -46,17 +64,12 @@ service cloud.firestore {
     }
 
     /**
-     * @description Secures user progress for each module.
+     * @description Protects UserProgress documents, allowing only the owner to read and write.
      * @path /users/{userId}/progress/{progressId}
-     * @allow (create) User with UID 'user123' can create their own progress document.
-     * @deny (create) User with UID 'user456' cannot create a progress document with userId 'user123'.
-     * @allow (get) User with UID 'user123' can read their own progress document.
-     * @deny (get) User with UID 'user456' cannot read progress document with userId 'user123'.
-     * @allow (update) User with UID 'user123' can update their own progress document.
-     * @deny (update) User with UID 'user456' cannot update progress document with userId 'user123'.
-     * @allow (delete) User with UID 'user123' can delete their own progress document.
-     * @deny (delete) User with UID 'user456' cannot delete progress document with userId 'user123'.
-     * @principle Enforces document ownership for all operations within the user's data tree.
+     * @allow (create) User PMcRV6Ozy5X9xuLd5RVMgh7EktK2 can create a progress document under their user ID.
+     * @allow (get) User PMcRV6Ozy5X9xuLd5RVMgh7EktK2 can get a progress document under their user ID.
+     * @deny (create) User DEF can't create a progress document under user PMcRV6Ozy5X9xuLd5RVMgh7EktK2's ID.
+     * @principle Enforces document ownership for UserProgress and ensures the document exists on update/delete.
      */
     match /users/{userId}/progress/{progressId} {
       allow get: if isOwner(userId);
@@ -67,60 +80,46 @@ service cloud.firestore {
     }
 
     /**
-     * @description Secures coding module content.
+     * @description Manages CodingModule documents, which are publicly readable but restricted for write access (currently open).
      * @path /coding_modules/{moduleId}
-     * @allow (get) Any user can read coding module content.
-     * @deny (create) No user can create a coding module without proper authorization.
-     * @deny (update) No user can update a coding module without proper authorization.
-     * @deny (delete) No user can delete a coding module without proper authorization.
-     * @principle Public read access with restricted write access.
+     * @allow (get) Any user can read coding modules.
+     * @allow (list) Any user can list coding modules.
+     * @deny (create) Any user cannot create coding modules, only authorized users can. // TODO: Add authorization check.
+     * @principle Allows public read access to coding modules but restricts write access.
      */
     match /coding_modules/{moduleId} {
       allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Add admin/teacher role validation once roles are defined.
+      allow create, update, delete: if false; // TODO: Add authorization check.
     }
 
     /**
-     * @description Secures AI module content.
+     * @description Manages AiModule documents, which are publicly readable but restricted for write access (currently open).
      * @path /ai_modules/{aiModuleId}
-     * @allow (get) Any user can read AI module content.
-     * @deny (create) No user can create an AI module without proper authorization.
-     * @deny (update) No user can update an AI module without proper authorization.
-     * @deny (delete) No user can delete an AI module without proper authorization.
-     * @principle Public read access with restricted write access.
+     * @allow (get) Any user can read AI modules.
+     * @allow (list) Any user can list AI modules.
+     * @deny (create) Any user cannot create AI modules, only authorized users can. // TODO: Add authorization check.
+     * @principle Allows public read access to AI modules but restricts write access.
      */
     match /ai_modules/{aiModuleId} {
       allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Add admin/teacher role validation once roles are defined.
+      allow create, update, delete: if false; // TODO: Add authorization check.
     }
 
     /**
-     * @description Secures forum posts.
+     * @description Manages ForumPost documents, allowing authenticated users to create posts and authors to modify/delete them.
      * @path /forum_posts/{postId}
-     * @allow (get) Any user can read forum posts.
      * @allow (create) Any authenticated user can create a forum post.
-     * @deny (update) Only the author can update the forum post.
-     * @deny (delete) Only the author can delete the forum post.
-     * @principle Public read access, authenticated user can create, author can update/delete.
+     * @allow (get) Any user can read forum posts.
+     * @allow (list) Any user can list forum posts.
+     * @deny (update) User PMcRV6Ozy5X9xuLd5RVMgh7EktK2 cannot update the post if not the author.
+     * @deny (delete) User PMcRV6Ozy5X9xuLd5RVMgh7EktK2 cannot delete the post if not the author.
+     * @principle Allows public read access and authenticated create access, restricts update/delete to the author, and ensures the document exists on update/delete.
      */
     match /forum_posts/{postId} {
       allow get, list: if true;
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isExistingOwner(resource.data.userId); // Ensures doc exists and user is owner
-      allow delete: if isExistingOwner(resource.data.userId); // Ensures doc exists and user is owner
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.authorId);
+      allow delete: if isExistingOwner(resource.data.authorId);
     }
-  }
-
-  // Helper functions
-  function isSignedIn() {
-    return request.auth != null;
-  }
-
-  function isOwner(userId) {
-    return request.auth.uid == userId;
-  }
-
-  function isExistingOwner(userId) {
-    return isSignedIn() && isOwner(userId) && resource != null;
   }
 }
