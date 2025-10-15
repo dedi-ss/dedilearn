@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
-import { SeedDatabaseButton } from '@/lib/seed-db.tsx';
+import { SeedDatabaseButton } from '@/lib/seed-db';
 
 export const metadata: Metadata = {
   title: 'Dedi Learn',
