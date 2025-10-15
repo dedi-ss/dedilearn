@@ -79,7 +79,7 @@ export function SearchClient() {
       <div className="text-center">
         <h1 className="font-headline text-2xl font-semibold">Mulai Mencari</h1>
         <p className="mt-2 text-muted-foreground">
-          Gunakan bilah pencarian di bagian atas untuk menemukan pelajaran di seluruh CodeAI Academy.
+          Gunakan bilah pencarian di bagian atas untuk menemukan pelajaran di seluruh Dedi Learn.
         </p>
       </div>
     );

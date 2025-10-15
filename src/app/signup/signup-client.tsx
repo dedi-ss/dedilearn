@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -70,7 +71,7 @@ export function SignupClient() {
 
       toast({
         title: "Account Created",
-        description: "Welcome to CodeAI Academy!",
+        description: "Welcome to Dedi Learn!",
       });
 
       router.push("/dashboard");
@@ -97,7 +98,7 @@ export function SignupClient() {
         <CardHeader className="space-y-1 text-center">
           <CardTitle className="font-headline text-2xl">Create an Account</CardTitle>
           <CardDescription>
-            Join CodeAI Academy to start your learning journey
+            Join Dedi Learn to start your learning journey
           </CardDescription>
         </CardHeader>
         <CardContent>

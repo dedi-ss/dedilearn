@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'CodeAI Academy',
+  title: 'Dedi Learn',
   description: 'Learn Coding and Artificial Intelligence',
 };
 

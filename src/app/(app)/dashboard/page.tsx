@@ -70,7 +70,7 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-8">
       <div>
         <h1 className="font-headline text-3xl font-semibold tracking-tight md:text-4xl">
-          Welcome to CodeAI Academy
+          Welcome to Dedi Learn
         </h1>
         <p className="mt-2 text-muted-foreground">
           Your journey into Coding and Artificial Intelligence starts here.

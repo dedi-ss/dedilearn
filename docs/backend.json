@@ -4,7 +4,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
-      "description": "Represents a user of the CodeAI Academy platform.",
+      "description": "Represents a user of the Dedi Learn platform.",
       "properties": {
         "id": {
           "type": "string",
@@ -39,7 +39,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "CodingModule",
       "type": "object",
-      "description": "Represents a coding module within the CodeAI Academy platform.",
+      "description": "Represents a coding module within the Dedi Learn platform.",
       "properties": {
         "id": {
           "type": "string",
@@ -69,7 +69,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "AiModule",
       "type": "object",
-      "description": "Represents an AI module within the CodeAI Academy platform.",
+      "description": "Represents an AI module within the Dedi Learn platform.",
       "properties": {
         "id": {
           "type": "string",
@@ -269,6 +269,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability for the CodeAI Academy application. User data is stored in a dedicated collection, enabling easy management of user profiles and roles. Coding and AI modules are stored in separate collections to accommodate different types of learning content. User progress is tracked within each user's document as a subcollection, providing a clear view of individual student performance. The community forum uses a top-level collection for posts, ensuring accessibility and discoverability.\n\nTo achieve Authorization Independence, denormalization is employed for collaborative data (though not explicitly required in the initial schema).  If collaborative coding projects were to be introduced, the user 'role' information would be denormalized into project documents, eliminating the need for `get()` calls in security rules.\n\nThe structure supports required QAPs by:\n\n*   Segregation:  Different data types (user profiles, modules, forum posts) are stored in separate collections, allowing for distinct security rules tailored to each data type.\n*   Path-Based Ownership: User-specific data (like UserProgress) is stored under the `/users/{userId}` path, simplifying ownership-based security rules.  If collaborative features were added (hypothetically, a 'group projects' feature), a membership map (`members: {uid: role}`) within the project document would be used to manage access, with the user's role denormalized from the `/users/{userId}` document for authorization independence."
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability for the Dedi Learn application. User data is stored in a dedicated collection, enabling easy management of user profiles and roles. Coding and AI modules are stored in separate collections to accommodate different types of learning content. User progress is tracked within each user's document as a subcollection, providing a clear view of individual student performance. The community forum uses a top-level collection for posts, ensuring accessibility and discoverability.\n\nTo achieve Authorization Independence, denormalization is employed for collaborative data (though not explicitly required in the initial schema).  If collaborative coding projects were to be introduced, the user 'role' information would be denormalized into project documents, eliminating the need for `get()` calls in security rules.\n\nThe structure supports required QAPs by:\n\n*   Segregation:  Different data types (user profiles, modules, forum posts) are stored in separate collections, allowing for distinct security rules tailored to each data type.\n*   Path-Based Ownership: User-specific data (like UserProgress) is stored under the `/users/{userId}` path, simplifying ownership-based security rules.  If collaborative features were added (hypothetically, a 'group projects' feature), a membership map (`members: {uid: role}`) within the project document would be used to manage access, with the user's role denormalized from the `/users/{userId}` document for authorization independence."
   }
 }
