@@ -43,6 +43,7 @@ import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDistanceToNow } from 'date-fns';
+import Link from "next/link";
 
 
 const postSchema = z.object({
@@ -244,9 +245,11 @@ export function CommunityClient() {
               </CardDescription>
             </CardContent>
             <CardFooter>
-              <Button variant="link" className="p-0">
-                Baca Selengkapnya
-              </Button>
+              <Link href={`/community/${post.id}`}>
+                <Button variant="link" className="p-0">
+                  Baca Selengkapnya
+                </Button>
+              </Link>
             </CardFooter>
           </Card>
         ))}
