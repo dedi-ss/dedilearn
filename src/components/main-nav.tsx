@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Bot, BrainCircuit, Code, Box, LayoutDashboard, Terminal, TrendingUp, Users } from "lucide-react"
+import { Bot, BrainCircuit, Code, Box, LayoutDashboard, Terminal, TrendingUp, Users, Network } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import {
@@ -18,6 +18,7 @@ const menuItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/modules/coding", label: "Coding Modules", icon: Code },
   { href: "/modules/ai", label: "AI Modules", icon: BrainCircuit },
+  { href: "/modules/tkj", label: "TKJ Modules", icon: Network },
   { href: "/compiler", label: "Compiler", icon: Terminal },
   { href: "/ai-assistant", label: "AI Assistant", icon: Bot },
   { href: "/model-builder", label: "Model Builder", icon: Box },

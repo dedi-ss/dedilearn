@@ -1,7 +1,7 @@
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowRight, Bot, BrainCircuit, Code, Box, Terminal, TrendingUp, Users } from "lucide-react";
+import { ArrowRight, Bot, BrainCircuit, Code, Box, Terminal, TrendingUp, Users, Network } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -19,6 +19,13 @@ const featureCards = [
     href: "/modules/ai",
     icon: <BrainCircuit className="h-8 w-8 text-primary" />,
     image: PlaceHolderImages.find(p => p.id === 'ai-module'),
+  },
+  {
+    title: "TKJ Modules",
+    description: "Master computer and network engineering concepts.",
+    href: "/modules/tkj",
+    icon: <Network className="h-8 w-8 text-primary" />,
+    image: PlaceHolderImages.find(p => p.id === 'tkj-module'),
   },
   {
     title: "Code Compiler",
@@ -94,7 +101,7 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent className="mt-auto">
                 <Link href={feature.href} passHref>
-                  <Button className="w-full" variant="outline" asChild>
+                  <Button variant="outline" asChild>
                     <span>
                       Go to {feature.title.split(' ')[0]} <ArrowRight className="ml-2 inline h-4 w-4" />
                     </span>

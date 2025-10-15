@@ -47,6 +47,12 @@
       "description": "A placeholder user avatar.",
       "imageUrl": "https://picsum.photos/seed/99/100/100",
       "imageHint": "person portrait"
+    },
+    {
+      "id": "tkj-module",
+      "description": "An abstract representation of computer networks.",
+      "imageUrl": "https://picsum.photos/seed/108/600/400",
+      "imageHint": "network abstract"
     }
   ]
 }
