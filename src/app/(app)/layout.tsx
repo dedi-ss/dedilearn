@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { MainNav } from "@/components/main-nav";
 import { UserNav } from "@/components/user-nav";
-import { Code, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -11,8 +11,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Input } from "@/components/ui/input";
 import { FirebaseClientProvider } from "@/firebase/client-provider";
+import { SearchInput } from "@/components/search-input";
 
 
 export default function AppLayout({
@@ -60,14 +60,7 @@ export default function AppLayout({
             </SheetContent>
           </Sheet>
           <div className="flex w-full items-center justify-end gap-4 md:ml-auto md:gap-2 lg:gap-4">
-            <div className="relative ml-auto flex-1 md:grow-0">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Search..."
-                className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[336px]"
-              />
-            </div>
+            <SearchInput />
             <UserNav />
           </div>
         </header>
