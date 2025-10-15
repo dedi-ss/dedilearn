@@ -3,11 +3,9 @@
 
 import { useMemo } from "react";
 import { useCollection, useUser, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query, where } from "firebase/firestore";
+import { collection, query } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { chartData, codingModules, aiModules } from "@/lib/data";
-import { tkjModules } from "@/lib/data-tkj";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, PieChart, Pie, Cell, Legend } from "recharts";
 import { ChartConfig, ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -36,6 +34,15 @@ export default function ProgressPage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
 
+  // Fetch all modules
+  const codingModulesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'coding_modules') : null, [firestore]);
+  const aiModulesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'ai_modules') : null, [firestore]);
+  const tkjModulesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'tkj_modules') : null, [firestore]);
+
+  const { data: codingModules, isLoading: isLoadingCoding } = useCollection(codingModulesQuery);
+  const { data: aiModules, isLoading: isLoadingAI } = useCollection(aiModulesQuery);
+  const { data: tkjModules, isLoading: isLoadingTKJ } = useCollection(tkjModulesQuery);
+
   const progressQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return query(collection(firestore, `users/${user.uid}/progress`));
@@ -43,8 +50,8 @@ export default function ProgressPage() {
 
   const { data: userProgress, isLoading: isLoadingProgress } = useCollection(progressQuery);
 
-  const calculateProgress = (modules: any[], moduleType: 'coding' | 'ai' | 'tkj') => {
-    if (!userProgress) return [];
+  const calculateProgress = (modules: any[] | null, moduleType: 'coding' | 'ai' | 'tkj') => {
+    if (!userProgress || !modules) return [];
     return modules.map(module => {
       const completedLessons = userProgress.filter(p => p.moduleId === module.id && p.moduleType === moduleType && p.completed).length;
       const totalLessons = module.lessons.length;
@@ -55,28 +62,31 @@ export default function ProgressPage() {
       };
     });
   };
+  
+  // Dummy chart data as it's not based on Firestore in this version
+  const chartData = [
+      { date: "Jan", "Coding": 20, "AI": 30, "TKJ": 10 },
+      { date: "Feb", "Coding": 35, "AI": 45, "TKJ": 25 },
+      { date: "Mar", "Coding": 50, "AI": 55, "TKJ": 40 },
+      { date: "Apr", "Coding": 60, "AI": 70, "TKJ": 50 },
+      { date: "May", "Coding": 75, "AI": 80, "TKJ": 70 },
+      { date: "Jun", "Coding": 80, "AI": 95, "TKJ": 85 },
+  ];
 
   const { codingProgress, aiProgress, tkjProgress, completionOverviewData } = useMemo(() => {
-    if (!userProgress) {
+    if (!userProgress || !codingModules || !aiModules || !tkjModules) {
+        const placeholderProgress = (title: string) => ({ module: title, completed: 0 });
         return {
-            codingProgress: codingModules.map(m => ({ module: m.title, completed: 0 })),
-            aiProgress: aiModules.map(m => ({ module: m.title, completed: 0 })),
-            tkjProgress: tkjModules.map(m => ({ module: m.title, completed: 0 })),
-            completionOverviewData: [
-                { name: 'Coding', value: 0, fill: 'var(--color-Coding)' },
-                { name: 'AI', value: 0, fill: 'var(--color-AI)' },
-                { name: 'TKJ', value: 0, fill: 'var(--color-TKJ)' },
-            ]
+            codingProgress: [{module: 'Loading...', completed: 0}],
+            aiProgress: [{module: 'Loading...', completed: 0}],
+            tkjProgress: [{module: 'Loading...', completed: 0}],
+            completionOverviewData: [{ name: "Belum ada progres", value: 1, fill: "hsl(var(--muted))" }]
         }
     }
     
     const coding = calculateProgress(codingModules, 'coding');
     const ai = calculateProgress(aiModules, 'ai');
     const tkj = calculateProgress(tkjModules, 'tkj');
-
-    const totalCodingModules = codingModules.length;
-    const totalAiModules = aiModules.length;
-    const totalTkjModules = tkjModules.length;
 
     const completedCodingModules = coding.filter(p => p.completed === 100).length;
     const completedAiModules = ai.filter(p => p.completed === 100).length;
@@ -88,17 +98,15 @@ export default function ProgressPage() {
         { name: 'TKJ', value: completedTkjModules, fill: 'var(--color-TKJ)' },
     ].filter(item => item.value > 0);
 
-
     return {
       codingProgress: coding,
       aiProgress: ai,
       tkjProgress: tkj,
       completionOverviewData: overview.length > 0 ? overview : [{ name: "Belum ada progres", value: 1, fill: "hsl(var(--muted))" }],
     };
-  }, [userProgress]);
+  }, [userProgress, codingModules, aiModules, tkjModules]);
 
-  const isLoading = isUserLoading || isLoadingProgress;
-
+  const isLoading = isUserLoading || isLoadingProgress || isLoadingCoding || isLoadingAI || isLoadingTKJ;
 
   return (
     <div className="space-y-8">

@@ -2,7 +2,6 @@
 
 "use client";
 
-import { tkjModules, type Lesson, type Module } from "@/lib/data-tkj";
 import { slugify } from "@/lib/utils";
 import { notFound, useParams } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -11,12 +10,39 @@ import { FileText, FlaskConical, PlayCircle, Network, ListChecks, ArrowLeft, Arr
 import { CodeBlock } from "@/components/code-block";
 import Link from "next/link";
 import { InteractiveSimulation } from "./interactive-simulation";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import { collection, serverTimestamp, query, where } from "firebase/firestore";
+import { collection, serverTimestamp, query, where, doc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useMemo, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
+type Lesson = {
+  title: string;
+  duration: string;
+  description: string;
+  content_materi?: {
+      tujuan: string;
+      videoUrl: string;
+      pokokBahasan: string;
+      bahasanList: string[];
+  };
+  content_praktikum?: {
+      title: string;
+      description: string;
+      steps: { title: string; description: string; code?: string; }[];
+  };
+  content_simulasi?: {
+      type: 'interactive-topology' | 'subnet-calculator' | 'vlsm-designer' | 'flow-visualizer' | 'vlan-config' | 'dhcp-dns-process';
+  }
+};
+
+type Module = {
+  id: string;
+  title: string;
+  description: string;
+  lessons: Lesson[];
+};
 
 // Helper function to get YouTube embed URL
 const getYoutubeEmbedUrl = (url: string) => {
@@ -30,460 +56,152 @@ const getYoutubeEmbedUrl = (url: string) => {
   }
 };
 
+const MateriContent = ({ lesson }: { lesson: Lesson }) => {
+    const content = lesson.content_materi;
+    if (!content) return <p>Materi untuk pelajaran ini tidak tersedia.</p>;
 
-const sectionDetails: any = {
-  'topologi-dan-arsitektur-jaringan': {
-    materi: (lesson: Lesson) => (
-      <div className="prose prose-lg max-w-none dark:prose-invert">
-        <h3>Tujuan Pembelajaran</h3>
-        <p>Setelah menyelesaikan modul ini, siswa diharapkan dapat membandingkan berbagai jenis topologi jaringan (Bus, Star, Ring, Mesh, Tree) dan menjelaskan kelebihan serta kekurangannya. Siswa juga akan memahami model referensi OSI dan TCP/IP sebagai dasar arsitektur jaringan.</p>
-        
-        <h3>Video Pembelajaran</h3>
-        <div className="aspect-video w-full overflow-hidden rounded-lg border">
-            <iframe
-              className="h-full w-full"
-              src={getYoutubeEmbedUrl("https://www.youtube.com/watch?v=LANW3m7T-4k")}
-              title="YouTube video player"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            ></iframe>
-        </div>
-
-        <h3>Pokok Bahasan</h3>
-        <p>Arsitektur dan topologi jaringan adalah fondasi dari semua komunikasi digital. Memahami bagaimana perangkat terhubung dan berkomunikasi satu sama lain adalah langkah pertama untuk menjadi seorang ahli jaringan. Topologi fisik mendefinisikan tata letak kabel dan perangkat keras, sementara topologi logis mendefinisikan bagaimana data bergerak melalui jaringan.</p>
-        <ul>
-          <li><strong>Topologi Star:</strong> Semua perangkat terhubung ke sebuah hub atau switch pusat. Mudah untuk menambah atau menghapus perangkat, dan kegagalan satu perangkat tidak mempengaruhi yang lain.</li>
-          <li><strong>Topologi Bus:</strong> Semua perangkat terhubung ke satu kabel utama (backbone). Implementasinya murah, tetapi jika kabel utama rusak, seluruh jaringan akan mati.</li>
-          <li><strong>Model OSI:</strong> Sebuah model konseptual dengan 7 lapisan yang menstandarkan fungsi komunikasi jaringan, mulai dari lapisan fisik hingga aplikasi.</li>
-        </ul>
-      </div>
-    ),
-    praktikum: (lesson: Lesson) => (
-      <div className="space-y-6">
-        <Card>
-            <CardHeader>
-                <CardTitle>Praktikum: Desain Topologi Jaringan</CardTitle>
-                <CardDescription>Gunakan software simulasi (misalnya Cisco Packet Tracer) untuk mendesain dua topologi jaringan yang berbeda untuk sebuah kantor kecil.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div>
-                    <h3 className="font-semibold">Langkah 1: Desain Topologi Star</h3>
-                    <p className="text-muted-foreground">Buat topologi Star dengan 1 Switch, 4 PC, dan 1 Server. Hubungkan semua perangkat ke Switch menggunakan kabel Straight-Through.</p>
-                </div>
-                 <div>
-                    <h3 className="font-semibold">Langkah 2: Konfigurasi IP Address</h3>
-                    <p className="text-muted-foreground">Berikan alamat IP statis pada setiap PC dan Server dalam jaringan 192.168.1.0/24. Contoh untuk PC-1:</p>
-                    <CodeBlock code={`IP Address: 192.168.1.1\nSubnet Mask: 255.255.255.0\nDefault Gateway: 192.168.1.254`} className="mt-2"/>
-                </div>
-                 <div>
-                    <h3 className="font-semibold">Langkah 3: Pengujian Konektivitas</h3>
-                    <p className="text-muted-foreground">Lakukan perintah `ping` dari satu PC ke PC lainnya dan ke Server untuk memastikan semua perangkat dapat berkomunikasi.</p>
-                </div>
-            </CardContent>
-        </Card>
-      </div>
-    ),
-    simulasi: (lesson: Lesson) => <InteractiveSimulation />,
-  },
-  'subnetting-dan-cidr': {
-     materi: (lesson: Lesson) => (
-      <div className="prose prose-lg max-w-none dark:prose-invert">
-        <h3>Tujuan Pembelajaran</h3>
-        <p>Siswa akan mampu menghitung subnet mask, network address, broadcast address, dan jumlah host yang valid untuk sebuah jaringan IP menggunakan metode Subnetting dan CIDR.</p>
-        
-        <h3>Video Pembelajaran</h3>
-        <div className="aspect-video w-full overflow-hidden rounded-lg border">
-            <iframe
-              className="h-full w-full"
-              src={getYoutubeEmbedUrl("https://www.youtube.com/watch?v=s_Ntt6eTn9s")}
-              title="YouTube video player"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            ></iframe>
-        </div>
-
-        <h3>Pokok Bahasan</h3>
-        <p>Subnetting adalah proses memecah sebuah jaringan IP yang besar menjadi beberapa sub-jaringan (subnet) yang lebih kecil. Ini penting untuk efisiensi dan keamanan jaringan.</p>
-        <ul>
-          <li><strong>Biner dan Notasi Desimal Bertitik:</strong> Memahami konversi antara bilangan biner dan desimal adalah kunci untuk subnetting.</li>
-          <li><strong>CIDR (Classless Inter-Domain Routing):</strong> Notasi yang lebih fleksibel (misal, /24) yang menggantikan sistem kelas A, B, C. Angka setelah '/' menunjukkan jumlah bit yang digunakan untuk network prefix.</li>
-          <li><strong>Perhitungan Subnet:</strong> Belajar formula untuk menentukan jumlah subnet dan jumlah host per subnet berdasarkan subnet mask yang dipilih.</li>
-        </ul>
-      </div>
-    ),
-     praktikum: (lesson: Lesson) => (
-      <div className="space-y-6">
-        <Card>
-            <CardHeader>
-                <CardTitle>Praktikum: Perhitungan Subnetting</CardTitle>
-                <CardDescription>Lengkapi tabel subnetting untuk alamat jaringan 192.168.10.0/26.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-               <p className="text-muted-foreground">Untuk jaringan <strong>192.168.10.0/26</strong>, hitunglah:</p>
-               <ul className="list-disc space-y-2 pl-5 text-sm">
-                  <li>Subnet Mask</li>
-                  <li>Jumlah Subnet</li>
-                  <li>Jumlah Host per Subnet</li>
-                  <li>Network Address dan Broadcast Address untuk 2 subnet pertama.</li>
-                </ul>
-                <p className="pt-4 font-semibold">Gunakan Cisco Packet Tracer untuk mengimplementasikan salah satu subnet dan uji konektivitas antar host.</p>
-            </CardContent>
-        </Card>
-      </div>
-    ),
-     simulasi: (lesson: Lesson) => (
-       <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-center">Kalkulator Subnetting Interaktif</h2>
-            <p className="text-muted-foreground text-center">Masukkan alamat IP dan notasi CIDR untuk melihat detail subnet secara otomatis.</p>
-            <Card className="max-w-md mx-auto">
-              <CardContent className="pt-6">
-                <div className="space-y-4">
-                   <div className="space-y-2">
-                      <label htmlFor="ip-address" className="text-sm font-medium">Alamat IP</label>
-                      <input id="ip-address" placeholder="Contoh: 192.168.1.1" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+    return (
+        <div className="prose prose-lg max-w-none dark:prose-invert">
+            <h3>Tujuan Pembelajaran</h3>
+            <p>{content.tujuan}</p>
+            
+            {content.videoUrl && (
+                <>
+                    <h3>Video Pembelajaran</h3>
+                    <div className="aspect-video w-full overflow-hidden rounded-lg border">
+                        <iframe
+                        className="h-full w-full"
+                        src={getYoutubeEmbedUrl(content.videoUrl)}
+                        title="YouTube video player"
+                        frameBorder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        ></iframe>
                     </div>
-                    <div className="space-y-2">
-                       <label htmlFor="cidr" className="text-sm font-medium">Notasi CIDR</label>
-                       <input id="cidr" placeholder="Contoh: /24" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"/>
-                    </div>
-                    <Button className="w-full">Hitung</Button>
-                </div>
-              </CardContent>
-            </Card>
-        </div>
-    ),
-  },
-  'variable-length-subnet-mask-vlsm': {
-    materi: (lesson: Lesson) => (
-      <div className="prose prose-lg max-w-none dark:prose-invert">
-        <h3>Tujuan Pembelajaran</h3>
-        <p>Siswa akan mampu merancang skema pengalamatan IP yang efisien menggunakan VLSM untuk memenuhi kebutuhan jumlah host yang bervariasi di setiap segmen jaringan.</p>
-        
-        <h3>Video Pembelajaran</h3>
-        <div className="aspect-video w-full overflow-hidden rounded-lg border">
-            <iframe
-              className="h-full w-full"
-              src={getYoutubeEmbedUrl("https://www.youtube.com/watch?v=rU_y4h3bX1w")}
-              title="YouTube video player"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            ></iframe>
-        </div>
+                </>
+            )}
 
-        <h3>Pokok Bahasan</h3>
-        <p>VLSM adalah teknik lanjutan dari subnetting yang memungkinkan alokasi alamat IP secara lebih efisien dengan menggunakan subnet mask yang berbeda-beda untuk setiap subnet, sesuai dengan kebutuhan spesifik jumlah host.</p>
-        <ul>
-          <li><strong>Konsep Dasar VLSM:</strong> Memahami mengapa VLSM lebih efisien daripada Fixed Length Subnet Mask (FLSM).</li>
-          <li><strong>Langkah-langkah Perancangan VLSM:</strong> Proses mengurutkan kebutuhan host dari yang terbesar hingga terkecil dan mengalokasikan subnet secara berurutan.</li>
-          <li><strong>Studi Kasus:</strong> Menganalisis contoh kasus perancangan jaringan kantor dengan beberapa departemen yang memiliki kebutuhan jumlah host yang berbeda.</li>
-        </ul>
-      </div>
-    ),
-    praktikum: (lesson: Lesson) => (
-      <div className="space-y-6">
-        <Card>
-            <CardHeader>
-                <CardTitle>Praktikum: Implementasi VLSM</CardTitle>
-                <CardDescription>Diberikan blok alamat 192.168.100.0/24. Rancang dan implementasikan pengalamatan IP menggunakan VLSM untuk kebutuhan berikut:</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <ul className="list-disc space-y-2 pl-5 text-sm">
-                  <li>LAN A: 58 host</li>
-                  <li>LAN B: 30 host</li>
-                  <li>LAN C: 14 host</li>
-                  <li>WAN Link 1: 2 host</li>
-                  <li>WAN Link 2: 2 host</li>
-                </ul>
-               <p className="pt-2 font-semibold">Tugas:</p>
-               <ol className="list-decimal space-y-2 pl-5 text-sm">
-                  <li>Buat tabel perhitungan VLSM yang lengkap (Network Address, Usable Host Range, Broadcast Address, Subnet Mask).</li>
-                  <li>Bangun topologinya di Cisco Packet Tracer, konfigurasikan router dan switch.</li>
-                  <li>Lakukan pengujian `ping` antar LAN dan antar link WAN untuk memverifikasi konektivitas.</li>
-                </ol>
-            </CardContent>
-        </Card>
-      </div>
-    ),
-    simulasi: (lesson: Lesson) => (
-      <div className="space-y-6">
-        <h2 className="text-2xl font-bold text-center">Simulasi Desain Jaringan VLSM</h2>
-        <p className="text-muted-foreground text-center">Masukkan kebutuhan host untuk setiap departemen dan biarkan simulator menghasilkan skema pengalamatan VLSM yang optimal.</p>
-        <Card className="max-w-2xl mx-auto">
-          <CardHeader><CardTitle>Kebutuhan Jaringan</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-             <div className="flex items-center gap-4">
-                <label htmlFor="dept-a" className="w-32">Departemen IT</label>
-                <input id="dept-a" type="number" placeholder="Jumlah host" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
-             </div>
-             <div className="flex items-center gap-4">
-                <label htmlFor="dept-b" className="w-32">Departemen HR</label>
-                <input id="dept-b" type="number" placeholder="Jumlah host" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
-             </div>
-              <div className="flex items-center gap-4">
-                <label htmlFor="dept-c" className="w-32">Departemen Keuangan</label>
-                <input id="dept-c" type="number" placeholder="Jumlah host" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
-             </div>
-             <Button className="w-full">Generate Skema Alamat</Button>
-          </CardContent>
-        </Card>
-      </div>
-    ),
-  },
-  'routing-statis-dan-dinamis': {
-    materi: (lesson: Lesson) => (
-      <div className="prose prose-lg max-w-none dark:prose-invert">
-        <h3>Tujuan Pembelajaran</h3>
-        <p>Siswa akan dapat mengkonfigurasi routing statis dan dinamis (menggunakan protokol OSPF atau EIGRP) pada perangkat router untuk menghubungkan jaringan yang berbeda.</p>
-        
-        <h3>Video Pembelajaran</h3>
-        <div className="aspect-video w-full overflow-hidden rounded-lg border">
-            <iframe
-              className="h-full w-full"
-              src={getYoutubeEmbedUrl("https://www.youtube.com/watch?v=3h1a3sFjE-A")}
-              title="YouTube video player"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            ></iframe>
+            <h3>Pokok Bahasan</h3>
+            <p>{content.pokokBahasan}</p>
+            <ul>
+                {content.bahasanList.map((item, index) => (
+                    <li key={index}>{item}</li>
+                ))}
+            </ul>
         </div>
-
-        <h3>Pokok Bahasan</h3>
-        <p>Routing adalah proses memilih jalur (path) untuk lalu lintas data dalam sebuah jaringan. Router membuat keputusan ini berdasarkan tabel routing. Ada dua cara utama untuk membangun tabel routing: statis dan dinamis.</p>
-        <ul>
-          <li><strong>Routing Statis:</strong> Administrator jaringan secara manual mengkonfigurasi setiap rute dalam tabel routing. Cocok untuk jaringan kecil dan stabil.</li>
-          <li><strong>Routing Dinamis:</strong> Router saling berbagi informasi routing secara otomatis menggunakan protokol routing (seperti OSPF, EIGRP, RIP). Lebih skalabel dan dapat beradaptasi dengan perubahan topologi.</li>
-          <li><strong>Protokol OSPF:</strong> Protokol link-state yang populer, bekerja dengan memetakan seluruh topologi jaringan dan menghitung jalur terpendek.</li>
-        </ul>
-      </div>
-    ),
-    praktikum: (lesson: Lesson) => (
-      <div className="space-y-6">
-        <Card>
-            <CardHeader>
-                <CardTitle>Praktikum: Konfigurasi Routing OSPF</CardTitle>
-                <CardDescription>Bangun topologi dengan 3 router dan 3 LAN yang terhubung. Konfigurasikan OSPF agar semua LAN dapat saling berkomunikasi.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div>
-                  <h3 className="font-semibold">Topologi</h3>
-                  <p className="text-muted-foreground">Buat topologi dengan R1, R2, R3. R1 terhubung ke LAN1, R2 ke LAN2, R3 ke LAN3. Hubungkan R1-R2 dan R2-R3.</p>
-                </div>
-                <div>
-                    <h3 className="font-semibold">Konfigurasi OSPF di R1</h3>
-                    <p className="text-muted-foreground">Masuk ke mode konfigurasi router dan aktifkan proses OSPF.</p>
-                    <CodeBlock code={`R1(config)# router ospf 1
-R1(config-router)# network [network_address_LAN1] [wildcard_mask] area 0
-R1(config-router)# network [network_address_R1-R2] [wildcard_mask] area 0`} className="mt-2"/>
-                </div>
-                 <div>
-                    <h3 className="font-semibold">Verifikasi</h3>
-                    <p className="text-muted-foreground">Ulangi konfigurasi pada R2 dan R3. Gunakan perintah `show ip route ospf` untuk melihat rute yang dipelajari dan `ping` antar PC di LAN yang berbeda.</p>
-                </div>
-            </CardContent>
-        </Card>
-      </div>
-    ),
-    simulasi: (lesson: Lesson) => (
-       <div className="space-y-6 text-center">
-            <div className="flex justify-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <Route className="h-8 w-8" />
-                </div>
-            </div>
-            <h2 className="text-2xl font-bold">Visualisasi Aliran Paket Routing</h2>
-            <p className="text-muted-foreground">Pilih routing statis atau dinamis, lalu kirim paket virtual dari PC-A ke PC-B. Amati jalur mana yang diambil oleh paket tersebut dan bagaimana router membuat keputusan.</p>
-             <div className="flex h-96 items-center justify-center rounded-lg border-2 border-dashed bg-secondary/50 p-4">
-                <p className="text-muted-foreground">Simulasi Alur Paket (Segera Hadir)</p>
-            </div>
-        </div>
-    ),
-  },
-  'konfigurasi-vlan': {
-    materi: (lesson: Lesson) => (
-      <div className="prose prose-lg max-w-none dark:prose-invert">
-        <h3>Tujuan Pembelajaran</h3>
-        <p>Siswa akan mampu merancang, mengkonfigurasi, dan memverifikasi Virtual LAN (VLAN) pada switch untuk melakukan segmentasi jaringan, serta mengkonfigurasi routing antar-VLAN.</p>
-        
-        <h3>Video Pembelajaran</h3>
-        <div className="aspect-video w-full overflow-hidden rounded-lg border">
-            <iframe
-              className="h-full w-full"
-              src={getYoutubeEmbedUrl("https://www.youtube.com/watch?v=JtDqs-wWPSk")}
-              title="YouTube video player"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            ></iframe>
-        </div>
-
-        <h3>Pokok Bahasan</h3>
-        <p>VLAN memungkinkan administrator untuk mengelompokkan perangkat dalam satu LAN yang sama meskipun secara fisik terhubung ke switch yang berbeda. Ini meningkatkan keamanan, efisiensi, dan fleksibilitas jaringan.</p>
-        <ul>
-          <li><strong>Konsep VLAN:</strong> Memecah satu broadcast domain besar menjadi beberapa broadcast domain yang lebih kecil.</li>
-          <li><strong>Port Mode:</strong> Perbedaan antara port Access (anggota satu VLAN) dan port Trunk (membawa lalu lintas dari banyak VLAN).</li>
-          <li><strong>Inter-VLAN Routing:</strong> Metode agar perangkat di VLAN yang berbeda dapat berkomunikasi, biasanya menggunakan router atau switch Layer 3 (Router-on-a-Stick).</li>
-        </ul>
-      </div>
-    ),
-    praktikum: (lesson: Lesson) => (
-      <div className="space-y-6">
-        <Card>
-            <CardHeader>
-                <CardTitle>Praktikum: Konfigurasi VLAN & Inter-VLAN Routing</CardTitle>
-                <CardDescription>Buat dua VLAN (VLAN 10 - Guru, VLAN 20 - Siswa) pada sebuah switch dan konfigurasikan router untuk memungkinkan komunikasi antar VLAN.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div>
-                    <h3 className="font-semibold">Langkah 1: Buat VLAN di Switch</h3>
-                    <CodeBlock code={`SW(config)# vlan 10
-SW(config-vlan)# name Guru
-SW(config-vlan)# exit
-SW(config)# vlan 20
-SW(config-vlan)# name Siswa`} className="mt-2"/>
-                </div>
-                <div>
-                    <h3 className="font-semibold">Langkah 2: Tetapkan Port ke VLAN</h3>
-                    <p className="text-muted-foreground">Asumsikan PC Guru di port Fa0/1, PC Siswa di Fa0/2.</p>
-                    <CodeBlock code={`SW(config)# interface FastEthernet0/1
-SW(config-if)# switchport mode access
-SW(config-if)# switchport access vlan 10
-SW(config)# interface FastEthernet0/2
-SW(config-if)# switchport mode access
-SW(config-if)# switchport access vlan 20`} className="mt-2"/>
-                </div>
-                 <div>
-                    <h3 className="font-semibold">Langkah 3: Konfigurasi Trunk & Router-on-a-Stick</h3>
-                    <p className="text-muted-foreground">Hubungkan Switch (misal, port Fa0/24) ke Router (port Gi0/0). Konfigurasikan port switch sebagai trunk dan buat sub-interface pada router.</p>
-                </div>
-            </CardContent>
-        </Card>
-      </div>
-    ),
-     simulasi: (lesson: Lesson) => (
-       <div className="space-y-6 text-center">
-            <div className="flex justify-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <Layers className="h-8 w-8" />
-                </div>
-            </div>
-            <h2 className="text-2xl font-bold">Simulator Konfigurasi VLAN</h2>
-            <p className="text-muted-foreground">Drag & drop PC ke port switch, lalu konfigurasikan VLAN untuk setiap port. Kirim broadcast dan lihat bagaimana VLAN mengisolasi lalu lintas.</p>
-             <div className="flex h-96 items-center justify-center rounded-lg border-2 border-dashed bg-secondary/50 p-4">
-                <p className="text-muted-foreground">Area Simulasi VLAN (Segera Hadir)</p>
-            </div>
-        </div>
-    ),
-  },
-  'konfigurasi-dhcp-dan-dns-server': {
-    materi: (lesson: Lesson) => (
-      <div className="prose prose-lg max-w-none dark:prose-invert">
-        <h3>Tujuan Pembelajaran</h3>
-        <p>Siswa akan mampu menginstalasi, mengkonfigurasi, dan menguji layanan server fundamental seperti DHCP (untuk pengalamatan IP otomatis) dan DNS (untuk resolusi nama domain) pada sistem operasi jaringan seperti Linux Debian.</p>
-        
-        <h3>Video Pembelajaran</h3>
-        <div className="aspect-video w-full overflow-hidden rounded-lg border">
-            <iframe
-              className="h-full w-full"
-              src={getYoutubeEmbedUrl("https://www.youtube.com/watch?v=j_b_s3gX3AE")}
-              title="YouTube video player"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            ></iframe>
-        </div>
-
-        <h3>Pokok Bahasan</h3>
-        <p>DHCP dan DNS adalah layanan tulang punggung di hampir semua jaringan. DHCP menyederhanakan manajemen alamat IP, sementara DNS membuat internet lebih ramah pengguna dengan menerjemahkan nama domain yang mudah diingat menjadi alamat IP.</p>
-        <ul>
-          <li><strong>DHCP Server:</strong> Memahami proses DORA (Discover, Offer, Request, Acknowledge) dan cara mengkonfigurasi pool alamat, lease time, dan opsi lainnya.</li>
-          <li><strong>DNS Server:</strong> Mempelajari hirarki DNS, tipe-tipe record (A, CNAME, MX, NS), dan cara mengkonfigurasi zona forward dan reverse lookup.</li>
-          <li><strong>Instalasi di Linux:</strong> Perintah dasar untuk menginstal paket seperti `isc-dhcp-server` dan `bind9` di Debian/Ubuntu.</li>
-        </ul>
-      </div>
-    ),
-    praktikum: (lesson: Lesson) => (
-      <div className="space-y-6">
-        <Card>
-            <CardHeader>
-                <CardTitle>Praktikum: Instalasi DHCP & DNS di Debian</CardTitle>
-                <CardDescription>Instal dan konfigurasikan server DHCP dan DNS pada mesin virtual Debian.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div>
-                    <h3 className="font-semibold">1. Konfigurasi DHCP Server</h3>
-                    <p className="text-muted-foreground">Edit file `/etc/dhcp/dhcpd.conf` untuk mendefinisikan subnet dan range IP yang akan didistribusikan.</p>
-                    <CodeBlock code={`subnet 192.168.1.0 netmask 255.255.255.0 {
-  range 192.168.1.100 192.168.1.200;
-  option routers 192.168.1.1;
-  option domain-name-servers 8.8.8.8, 8.8.4.4;
-}`} className="mt-2"/>
-                </div>
-                <div>
-                    <h3 className="font-semibold">2. Konfigurasi DNS Server (BIND9)</h3>
-                    <p className="text-muted-foreground">Buat file zona baru di `/etc/bind/` untuk domain Anda, misalnya `db.smkn1.sch.id`, dan definisikan record A untuk server Anda.</p>
-                </div>
-                 <div>
-                    <h3 className="font-semibold">3. Pengujian</h3>
-                    <p className="text-muted-foreground">Dari PC client, atur agar mendapatkan IP otomatis. Verifikasi bahwa client mendapatkan IP dari server DHCP. Gunakan `nslookup` atau `dig` untuk menguji resolusi DNS.</p>
-                </div>
-            </CardContent>
-        </Card>
-      </div>
-    ),
-     simulasi: (lesson: Lesson) => (
-       <div className="space-y-6 text-center">
-            <div className="flex justify-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <Server className="h-8 w-8" />
-                </div>
-            </div>
-            <h2 className="text-2xl font-bold">Simulator Proses DHCP & DNS</h2>
-            <p className="text-muted-foreground">Sebuah PC baru terhubung ke jaringan. Klik 'Mulai' untuk melihat visualisasi langkah-demi-langkah dari proses DHCP DORA, diikuti dengan permintaan DNS untuk mengakses `www.google.com`.</p>
-             <div className="flex h-96 items-center justify-center rounded-lg border-2 border-dashed bg-secondary/50 p-4">
-                <p className="text-muted-foreground">Animasi Proses Jaringan (Segera Hadir)</p>
-            </div>
-            <Button>Mulai Simulasi</Button>
-        </div>
-    ),
-  },
-  // Add more lesson content here...
+    )
 };
 
-const getSectionContent = (lessonSlug: string, section: string, lesson: Lesson) => {
-  const content = sectionDetails[lessonSlug]?.[section];
-  if (content) {
-    return content(lesson);
+const PraktikumContent = ({ lesson }: { lesson: Lesson }) => {
+    const content = lesson.content_praktikum;
+    if (!content) return <p>Praktikum untuk pelajaran ini tidak tersedia.</p>;
+
+    return (
+        <div className="space-y-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>{content.title}</CardTitle>
+                    <CardDescription>{content.description}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    {content.steps.map((step, index) => (
+                        <div key={index}>
+                            <h3 className="font-semibold">{step.title}</h3>
+                            <p className="text-muted-foreground">{step.description}</p>
+                            {step.code && <CodeBlock code={step.code} className="mt-2"/>}
+                        </div>
+                    ))}
+                </CardContent>
+            </Card>
+        </div>
+    )
+};
+
+const SimulasiContent = ({ lesson }: { lesson: Lesson }) => {
+    const content = lesson.content_simulasi;
+    if (!content) return <p>Simulasi untuk pelajaran ini tidak tersedia.</p>;
+
+    switch (content.type) {
+        case 'interactive-topology':
+            return <InteractiveSimulation />;
+        case 'subnet-calculator':
+             return (
+               <div className="space-y-6">
+                    <h2 className="text-2xl font-bold text-center">Kalkulator Subnetting Interaktif</h2>
+                    <p className="text-muted-foreground text-center">Masukkan alamat IP dan notasi CIDR untuk melihat detail subnet secara otomatis.</p>
+                    <Card className="max-w-md mx-auto">
+                      <CardContent className="pt-6">
+                        <div className="space-y-4">
+                           <div className="space-y-2">
+                              <label htmlFor="ip-address" className="text-sm font-medium">Alamat IP</label>
+                              <input id="ip-address" placeholder="Contoh: 192.168.1.1" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                            </div>
+                            <div className="space-y-2">
+                               <label htmlFor="cidr" className="text-sm font-medium">Notasi CIDR</label>
+                               <input id="cidr" placeholder="Contoh: /24" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"/>
+                            </div>
+                            <Button className="w-full">Hitung</Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                </div>
+            );
+        // ... other simulation types
+        default:
+            return (
+                <div className="text-center text-muted-foreground">
+                  <FileText className="mx-auto h-12 w-12" />
+                  <h3 className="mt-4 text-lg font-semibold">Konten Segera Hadir</h3>
+                  <p>Simulasi untuk bagian ini sedang dalam pengembangan.</p>
+                </div>
+              );
+    }
+};
+
+
+const getSectionContent = (section: string, lesson: Lesson) => {
+  switch(section) {
+    case 'materi':
+      return <MateriContent lesson={lesson} />;
+    case 'praktikum':
+      return <PraktikumContent lesson={lesson} />;
+    case 'simulasi':
+      return <SimulasiContent lesson={lesson} />;
+    default:
+      return (
+        <div className="text-center text-muted-foreground">
+          <FileText className="mx-auto h-12 w-12" />
+          <h3 className="mt-4 text-lg font-semibold">Konten Segera Hadir</h3>
+          <p>Materi untuk bagian ini sedang dalam pengembangan.</p>
+        </div>
+      );
   }
-  
-  // Default content if specific content is not defined
-  return (
-    <div className="text-center text-muted-foreground">
-      <FileText className="mx-auto h-12 w-12" />
-      <h3 className="mt-4 text-lg font-semibold">Konten Segera Hadir</h3>
-      <p>Materi untuk bagian ini sedang dalam pengembangan.</p>
-    </div>
-  );
 };
 
 
 export default function LessonSectionPage() {
   const params = useParams();
   const { moduleId, lessonId, section } = params;
+  const firestore = useFirestore();
 
   if (typeof moduleId !== 'string' || typeof lessonId !== 'string' || typeof section !== 'string' || !['materi', 'praktikum', 'simulasi'].includes(section)) {
     notFound();
   }
 
-  const module: Module | undefined = tkjModules.find((m) => m.id === moduleId);
-  const lesson: Lesson | undefined = module?.lessons.find(
-    (l) => slugify(l.title) === lessonId
-  );
+  const moduleRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, 'tkj_modules', moduleId);
+  }, [firestore, moduleId]);
 
+  const { data: module, isLoading: isLoadingModule } = useDoc<Module>(moduleRef);
+
+  const lesson: Lesson | undefined = useMemo(() => {
+    return module?.lessons.find(
+      (l) => slugify(l.title) === lessonId
+    );
+  }, [module, lessonId]);
+  
   const { user } = useUser();
-  const firestore = useFirestore();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -550,6 +268,33 @@ export default function LessonSectionPage() {
   };
 
 
+  if (isLoadingModule) {
+    return (
+        <div className="space-y-8">
+            <div className="flex items-center justify-between">
+                <Skeleton className="h-10 w-48" />
+                <div className="text-right">
+                    <Skeleton className="h-5 w-32 mb-2" />
+                    <Skeleton className="h-9 w-64" />
+                </div>
+            </div>
+            <Card>
+                <CardHeader><Skeleton className="h-12 w-full" /></CardHeader>
+                <CardContent className="min-h-[400px]">
+                    <Skeleton className="h-full w-full" />
+                </CardContent>
+                <CardFooter className="flex-col items-stretch gap-4">
+                    <Skeleton className="h-10 w-full" />
+                    <div className="flex justify-between">
+                        <Skeleton className="h-10 w-32" />
+                        <Skeleton className="h-10 w-48" />
+                    </div>
+                </CardFooter>
+            </Card>
+        </div>
+    )
+  }
+
   if (!module || !lesson) {
     notFound();
   }
@@ -589,7 +334,7 @@ export default function LessonSectionPage() {
             </div>
         </CardHeader>
         <CardContent className="min-h-[400px]">
-          {getSectionContent(slugify(lesson.title), section as string, lesson)}
+          {getSectionContent(section as string, lesson)}
         </CardContent>
          <CardFooter className="flex-col items-stretch gap-4">
              <Button onClick={handleCompleteLesson} disabled={isLoadingProgress || isSubmitting || !!isCompleted}>
@@ -615,6 +360,3 @@ export default function LessonSectionPage() {
     </div>
   );
 }
-
-
-

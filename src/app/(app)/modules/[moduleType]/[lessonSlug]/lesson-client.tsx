@@ -10,7 +10,14 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { CodeBlock } from "@/components/code-block";
-import { type Lesson } from "@/lib/data";
+
+// Define a consistent Lesson type
+export type Lesson = {
+  title: string;
+  duration: string;
+  description: string;
+  content: string;
+};
 
 interface LessonClientProps {
   lesson: Lesson;
@@ -70,7 +77,7 @@ export function LessonClient({ lesson, moduleType, moduleId, lessonId }: LessonC
     };
 
     try {
-        await addDocumentNonBlocking(progressRef, progressDoc);
+        addDocumentNonBlocking(progressRef, progressDoc);
         toast({
             title: "Lesson Completed!",
             description: `You've completed "${lesson.title}".`,
@@ -88,13 +95,14 @@ export function LessonClient({ lesson, moduleType, moduleId, lessonId }: LessonC
   };
   
   const renderContent = (content: string) => {
+    if (!content) return <p>This lesson's content is not available.</p>;
     const parts = content.split(/(```[\s\S]*?```)/g);
     return parts.map((part, index) => {
       if (part.startsWith("```")) {
         const code = part.replace(/```(python\n|)/g, "").replace(/```/g, "");
         return <CodeBlock key={index} code={code} />;
       }
-      return part.split('\n').map((line, i) => <p key={`${index}-${i}`}>{line}</p>);
+      return part.split('\\n').map((line, i) => <p key={`${index}-${i}`}>{line}</p>);
     });
   };
 

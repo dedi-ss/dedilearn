@@ -9,12 +9,23 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { tkjModules } from "@/lib/data-tkj";
-import { BookOpen, Clock, FileText, FlaskConical, Network, PlayCircle } from "lucide-react";
+import { BookOpen, Clock, FileText, FlaskConical, Network, PlayCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { slugify } from "@/lib/utils";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, query, orderBy } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function TkjModulesPage() {
+  const firestore = useFirestore();
+  const modulesQuery = useMemoFirebase(() => {
+      if (!firestore) return null;
+      return query(collection(firestore, "tkj_modules"), orderBy("title"));
+  }, [firestore]);
+
+  const { data: tkjModules, isLoading } = useCollection(modulesQuery);
+
+
   return (
     <div className="space-y-8">
       <div>
@@ -27,7 +38,26 @@ export default function TkjModulesPage() {
       </div>
 
       <div className="space-y-6">
-        {tkjModules.map((module) => (
+        {isLoading && (
+             Array.from({ length: 3 }).map((_, i) => (
+                <Card key={i}>
+                    <CardHeader>
+                        <div className="flex items-center gap-4">
+                            <Skeleton className="h-12 w-12 rounded-full" />
+                            <div className="space-y-1">
+                                <Skeleton className="h-7 w-72" />
+                                <Skeleton className="h-4 w-96" />
+                            </div>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                        <Skeleton className="h-12 w-full" />
+                        <Skeleton className="h-12 w-full" />
+                    </CardContent>
+                </Card>
+            ))
+        )}
+        {tkjModules && tkjModules.map((module: any) => (
           <Card key={module.id}>
             <CardHeader>
                 <div className="flex items-center gap-4">
@@ -42,7 +72,7 @@ export default function TkjModulesPage() {
             </CardHeader>
             <CardContent>
               <Accordion type="single" collapsible className="w-full">
-                {module.lessons.map((lesson) => (
+                {module.lessons.map((lesson: any) => (
                   <AccordionItem value={slugify(lesson.title)} key={lesson.title}>
                     <AccordionTrigger className="font-medium hover:no-underline">
                       <div className="flex items-center gap-4">

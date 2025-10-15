@@ -3,15 +3,27 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
-import { codingModules } from '@/lib/data';
-import { aiModules } from '@/lib/data';
-import { tkjModules, type Module, type Lesson } from '@/lib/data-tkj';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { slugify } from '@/lib/utils';
-import { BookOpen, BrainCircuit, Network, FileText } from 'lucide-react';
+import { BookOpen, BrainCircuit, Network, FileText, Loader2 } from 'lucide-react';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+
+// Define consistent types
+type Lesson = {
+  title: string;
+  description: string;
+  duration: string;
+};
+
+type Module = {
+  id: string;
+  title: string;
+  lessons: Lesson[];
+};
 
 type SearchResult = {
   lesson: Lesson;
@@ -40,20 +52,29 @@ const getModuleTypeDetails = (moduleType: 'coding' | 'ai' | 'tkj') => {
     }
 }
 
-
 export function SearchClient() {
   const searchParams = useSearchParams();
   const query = searchParams.get('q');
+  const firestore = useFirestore();
+
+  const codingModulesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'coding_modules') : null, [firestore]);
+  const aiModulesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'ai_modules') : null, [firestore]);
+  const tkjModulesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'tkj_modules') : null, [firestore]);
+
+  const { data: codingModules, isLoading: isLoadingCoding } = useCollection<Module>(codingModulesQuery);
+  const { data: aiModules, isLoading: isLoadingAI } = useCollection<Module>(aiModulesQuery);
+  const { data: tkjModules, isLoading: isLoadingTKJ } = useCollection<Module>(tkjModulesQuery);
 
   const searchResults = useMemo(() => {
-    if (!query) {
+    if (!query || isLoadingCoding || isLoadingAI || isLoadingTKJ) {
       return [];
     }
 
     const lowerCaseQuery = query.toLowerCase();
     const results: SearchResult[] = [];
 
-    const searchInModules = (modules: Module[], type: 'coding' | 'ai' | 'tkj') => {
+    const searchInModules = (modules: Module[] | null, type: 'coding' | 'ai' | 'tkj') => {
+      if (!modules) return;
       modules.forEach(module => {
         module.lessons.forEach(lesson => {
           if (
@@ -66,13 +87,14 @@ export function SearchClient() {
       });
     };
     
-    // The type assertion for codingModules and aiModules is needed because they have a different `Lesson` type
-    searchInModules(codingModules as unknown as Module[], 'coding');
-    searchInModules(aiModules as unknown as Module[], 'ai');
+    searchInModules(codingModules, 'coding');
+    searchInModules(aiModules, 'ai');
     searchInModules(tkjModules, 'tkj');
 
     return results;
-  }, [query]);
+  }, [query, codingModules, aiModules, tkjModules, isLoadingCoding, isLoadingAI, isLoadingTKJ]);
+
+  const isLoading = isLoadingCoding || isLoadingAI || isLoadingTKJ;
 
   if (!query) {
     return (
@@ -82,6 +104,15 @@ export function SearchClient() {
           Gunakan bilah pencarian di bagian atas untuk menemukan pelajaran di seluruh Dedi Learn.
         </p>
       </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+        <div className="flex justify-center items-center h-64">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <p className="ml-4 text-muted-foreground">Mencari pelajaran...</p>
+        </div>
     );
   }
 

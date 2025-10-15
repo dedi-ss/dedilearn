@@ -1,12 +1,13 @@
 
 "use client";
 
-import { codingModules, aiModules, type Module, type Lesson } from "@/lib/data";
-import { notFound, useSearchParams } from "next/navigation";
+import { notFound, useParams, useSearchParams } from "next/navigation";
 import { LessonClient } from "./lesson-client";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
+import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
 
 type LessonPageParams = {
   params: {
@@ -15,13 +16,12 @@ type LessonPageParams = {
   };
 };
 
-
-const getModuleData = (moduleType: string) => {
+const getModuleCollectionName = (moduleType: string) => {
     switch (moduleType) {
         case 'coding':
-            return { modules: codingModules, name: "Coding Modules"};
+            return { collection: 'coding_modules', name: "Coding Modules"};
         case 'ai':
-            return { modules: aiModules, name: "AI Modules"};
+            return { collection: 'ai_modules', name: "AI Modules"};
         default:
             return null;
     }
@@ -31,17 +31,32 @@ export default function LessonPage({ params }: LessonPageParams) {
   const { moduleType, lessonSlug } = params;
   const searchParams = useSearchParams();
   const moduleId = searchParams.get('moduleId');
+  const firestore = useFirestore();
 
-  const moduleData = getModuleData(moduleType);
+  const moduleData = getModuleCollectionName(moduleType);
 
-  if (!moduleData || !moduleId) {
+  const moduleRef = useMemoFirebase(() => {
+    if (!firestore || !moduleData || !moduleId) return null;
+    return doc(firestore, moduleData.collection, moduleId);
+  }, [firestore, moduleData, moduleId]);
+
+  const { data: module, isLoading } = useDoc(moduleRef);
+
+  if (isLoading) {
+    return (
+        <div className="flex justify-center items-center h-64">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+    );
+  }
+
+  if (!moduleData || !moduleId || !module) {
     notFound();
   }
   
-  const module = moduleData.modules.find(m => m.id === moduleId);
-  const lesson = module?.lessons.find(l => l.title.toLowerCase().replace(/\s+/g, '-') === lessonSlug);
+  const lesson = module.lessons?.find((l: any) => l.title.toLowerCase().replace(/\s+/g, '-') === lessonSlug);
   
-  if (!lesson || !module) {
+  if (!lesson) {
     notFound();
   }
 
@@ -59,4 +74,3 @@ export default function LessonPage({ params }: LessonPageParams) {
     </div>
   );
 }
-
