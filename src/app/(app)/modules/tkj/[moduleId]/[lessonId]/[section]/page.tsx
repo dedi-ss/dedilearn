@@ -5,13 +5,18 @@
 import { tkjModules, type Lesson, type Module } from "@/lib/data-tkj";
 import { slugify } from "@/lib/utils";
 import { notFound, useParams } from "next/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FileText, FlaskConical, PlayCircle, Network, ListChecks, ArrowLeft, ArrowRight, UploadCloud, Server, Route, ShieldCheck, Layers } from "lucide-react";
+import { FileText, FlaskConical, PlayCircle, Network, ListChecks, ArrowLeft, ArrowRight, UploadCloud, Server, Route, ShieldCheck, Layers, CheckCircle, Loader2 } from "lucide-react";
 import { CodeBlock } from "@/components/code-block";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
 import { InteractiveSimulation } from "./interactive-simulation";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { collection, serverTimestamp, query, where } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
+import { useMemo, useState } from "react";
+
 
 // Helper function to get YouTube embed URL
 const getYoutubeEmbedUrl = (url: string) => {
@@ -75,7 +80,6 @@ const sectionDetails: any = {
                     <h3 className="font-semibold">Langkah 3: Pengujian Konektivitas</h3>
                     <p className="text-muted-foreground">Lakukan perintah `ping` dari satu PC ke PC lainnya dan ke Server untuk memastikan semua perangkat dapat berkomunikasi.</p>
                 </div>
-                <Button><ListChecks className="mr-2 h-4 w-4"/> Tandai Selesai</Button>
             </CardContent>
         </Card>
       </div>
@@ -125,7 +129,6 @@ const sectionDetails: any = {
                   <li>Network Address dan Broadcast Address untuk 2 subnet pertama.</li>
                 </ul>
                 <p className="pt-4 font-semibold">Gunakan Cisco Packet Tracer untuk mengimplementasikan salah satu subnet dan uji konektivitas antar host.</p>
-                <Button><ListChecks className="mr-2 h-4 w-4"/> Tandai Selesai</Button>
             </CardContent>
         </Card>
       </div>
@@ -470,7 +473,7 @@ export default function LessonSectionPage() {
   const params = useParams();
   const { moduleId, lessonId, section } = params;
 
-  if (typeof section !== 'string' || !['materi', 'praktikum', 'simulasi'].includes(section)) {
+  if (typeof moduleId !== 'string' || typeof lessonId !== 'string' || typeof section !== 'string' || !['materi', 'praktikum', 'simulasi'].includes(section)) {
     notFound();
   }
 
@@ -478,6 +481,74 @@ export default function LessonSectionPage() {
   const lesson: Lesson | undefined = module?.lessons.find(
     (l) => slugify(l.title) === lessonId
   );
+
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const progressQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(
+        collection(firestore, `users/${user.uid}/progress`), 
+        where("lessonId", "==", lessonId),
+        where("moduleId", "==", moduleId)
+    );
+  }, [firestore, user, lessonId, moduleId]);
+
+  const { data: progressData, isLoading: isLoadingProgress } = useCollection(progressQuery);
+
+  const isCompleted = useMemo(() => {
+    return progressData && progressData.length > 0 && progressData[0].completed;
+  }, [progressData]);
+
+  const handleCompleteLesson = async () => {
+    if (!user || !firestore) {
+      toast({
+        variant: "destructive",
+        title: "Anda harus login",
+        description: "Silakan login untuk menyimpan progres Anda.",
+      });
+      return;
+    }
+
+    if (isCompleted) {
+        toast({
+            title: "Pelajaran Sudah Selesai",
+            description: "Anda sudah pernah menandai pelajaran ini sebagai selesai.",
+        });
+        return;
+    }
+
+    setIsSubmitting(true);
+    const progressRef = collection(firestore, `users/${user.uid}/progress`);
+    const progressDoc = {
+      userId: user.uid,
+      moduleId,
+      moduleType: 'tkj',
+      lessonId,
+      completed: true,
+      timestamp: serverTimestamp(),
+    };
+
+    try {
+        await addDocumentNonBlocking(progressRef, progressDoc);
+        toast({
+            title: "Pelajaran Selesai!",
+            description: `Anda telah menyelesaikan "${lesson?.title}".`,
+        });
+    } catch(e) {
+        console.error(e);
+        toast({
+            variant: "destructive",
+            title: "Terjadi kesalahan",
+            description: "Tidak dapat menyimpan progres Anda. Silakan coba lagi.",
+        });
+    } finally {
+        setIsSubmitting(false);
+    }
+  };
+
 
   if (!module || !lesson) {
     notFound();
@@ -520,38 +591,28 @@ export default function LessonSectionPage() {
         <CardContent className="min-h-[400px]">
           {getSectionContent(slugify(lesson.title), section as string, lesson)}
         </CardContent>
-      </Card>
-      
-       <Card>
-        <CardHeader>
-            <CardTitle>Tugas dan Penilaian</CardTitle>
-            <CardDescription>Kerjakan tugas berikut untuk mengukur pemahaman Anda tentang materi ini.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-            <div className="flex items-start space-x-4 rounded-lg border p-4">
-                <ListChecks className="h-6 w-6 text-primary mt-1"/>
-                <div>
-                    <h4 className="font-semibold">Tugas Praktikum: Laporan dan Analisis</h4>
-                    <p className="text-muted-foreground text-sm">1. Buatlah laporan praktikum dalam format .pdf berdasarkan langkah-langkah yang telah Anda lakukan.</p>
-                    <p className="text-muted-foreground text-sm">2. Dalam laporan tersebut, jelaskan fungsi dari setiap perintah konfigurasi yang digunakan dan analisis hasil pengujian konektivitas Anda.</p>
-                </div>
+         <CardFooter className="flex-col items-stretch gap-4">
+             <Button onClick={handleCompleteLesson} disabled={isLoadingProgress || isSubmitting || !!isCompleted}>
+                {isLoadingProgress ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Menyimpan...</> : null}
+                {isCompleted ? <><CheckCircle className="mr-2 h-4 w-4" /> Selesai</> : null}
+                {!isSubmitting && !isCompleted && !isLoadingProgress ? 'Tandai Pelajaran Selesai' : ''}
+            </Button>
+             <div className="flex justify-between">
+                {currentSectionIndex > 0 ? (
+                    <Link href={`/modules/tkj/${moduleId}/${lessonId}/${sections[currentSectionIndex - 1].id}`}>
+                        <Button variant="outline"><ArrowLeft className="mr-2 h-4 w-4" /> {sections[currentSectionIndex - 1].label}</Button>
+                    </Link>
+                ) : <div />}
+                {currentSectionIndex < sections.length - 1 ? (
+                    <Link href={`/modules/tkj/${moduleId}/${lessonId}/${sections[currentSectionIndex + 1].id}`}>
+                        <Button>Lanjut ke {sections[currentSectionIndex + 1].label} <ArrowRight className="ml-2 h-4 w-4" /></Button>
+                    </Link>
+                ) : <div />}
             </div>
-            <Button variant="outline"><UploadCloud className="mr-2 h-4 w-4" /> Upload Tugas</Button>
-        </CardContent>
-       </Card>
-
-        <div className="flex justify-between">
-            {currentSectionIndex > 0 ? (
-                <Link href={`/modules/tkj/${moduleId}/${lessonId}/${sections[currentSectionIndex - 1].id}`}>
-                    <Button variant="outline"><ArrowLeft className="mr-2 h-4 w-4" /> {sections[currentSectionIndex - 1].label}</Button>
-                </Link>
-            ) : <div />}
-             {currentSectionIndex < sections.length - 1 ? (
-                <Link href={`/modules/tkj/${moduleId}/${lessonId}/${sections[currentSectionIndex + 1].id}`}>
-                    <Button>Lanjut ke {sections[currentSectionIndex + 1].label} <ArrowRight className="ml-2 h-4 w-4" /></Button>
-                </Link>
-            ) : <div />}
-        </div>
+        </CardFooter>
+      </Card>
     </div>
   );
 }
+
