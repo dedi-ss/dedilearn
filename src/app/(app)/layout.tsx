@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import Image from "next/image";
 import { MainNav } from "@/components/main-nav";
@@ -29,7 +30,7 @@ export default function AppLayout({
               className="flex items-center gap-2 text-lg font-semibold md:text-base"
             >
               {logo && <Image src={logo.imageUrl} alt="Dedi Learn" width={128} height={36} data-ai-hint={logo.imageHint} className="h-9 w-auto"/>}
-              <span className="sr-only font-bold">Dedi Learn</span>
+              <span className="sr-only">Dedi Learn</span>
             </Link>
             <MainNav />
           </nav>
