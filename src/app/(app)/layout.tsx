@@ -11,7 +11,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { FirebaseClientProvider } from "@/firebase/client-provider";
 import { SearchInput } from "@/components/search-input";
 
 
@@ -22,7 +21,6 @@ export default function AppLayout({
 }) {
   const logo = PlaceHolderImages.find(p => p.id === 'app-logo');
   return (
-    <FirebaseClientProvider>
       <div className="flex min-h-screen w-full flex-col">
         <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
           <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
@@ -68,6 +66,5 @@ export default function AppLayout({
           {children}
         </main>
       </div>
-    </FirebaseClientProvider>
   )
 }
