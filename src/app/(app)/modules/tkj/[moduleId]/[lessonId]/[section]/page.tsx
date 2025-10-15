@@ -3,7 +3,7 @@
 
 import { tkjModules, type Lesson, type Module } from "@/lib/data-tkj";
 import { slugify } from "@/lib/utils";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -95,7 +95,7 @@ export default function LessonSectionPage({
 }) {
   const { moduleId, lessonId, section } = params;
 
-  if (!(section in sectionContent)) {
+  if (typeof section !== 'string' || !(section in sectionContent)) {
     notFound();
   }
 
