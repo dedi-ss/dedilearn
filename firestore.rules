@@ -1,0 +1,126 @@
+/**
+ * @fileoverview Firestore Security Rules for CodeAI Academy.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a user-ownership model for personal data and allows public read access to learning modules and forum posts.
+ * User-specific data is stored under the `/users/{userId}` path, and only the authenticated user can access their own data.
+ * Public content, like coding modules and forum posts, is stored in top-level collections, allowing for public read access but restricted write access.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores user profile information.
+ * - /users/{userId}/progress/{progressId}: Stores user progress for each module.
+ * - /coding_modules/{moduleId}: Stores coding module content.
+ * - /ai_modules/{aiModuleId}: Stores AI module content.
+ * - /forum_posts/{postId}: Stores forum posts.
+ *
+ * Key Security Decisions:
+ * - Users can only create, read, update, and delete their own user documents.
+ * - Users can only create, read, update, and delete their own progress documents.
+ * - Coding and AI modules are publicly readable, but write access is not yet defined (TODO).
+ * - Forum posts are publicly readable, and any authenticated user can create a post. Editing and deleting posts are restricted to the author.
+ * - User listing is not allowed.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Secures user profile information.
+     * @path /users/{userId}
+     * @allow (create) User with UID 'user123' can create their own user document.
+     * @deny (create) User with UID 'user456' cannot create a document with userId 'user123'.
+     * @allow (get) User with UID 'user123' can read their own user document.
+     * @deny (get) User with UID 'user456' cannot read user document with userId 'user123'.
+     * @allow (update) User with UID 'user123' can update their own user document.
+     * @deny (update) User with UID 'user456' cannot update user document with userId 'user123'.
+     * @allow (delete) User with UID 'user123' can delete their own user document.
+     * @deny (delete) User with UID 'user456' cannot delete user document with userId 'user123'.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures user progress for each module.
+     * @path /users/{userId}/progress/{progressId}
+     * @allow (create) User with UID 'user123' can create their own progress document.
+     * @deny (create) User with UID 'user456' cannot create a progress document with userId 'user123'.
+     * @allow (get) User with UID 'user123' can read their own progress document.
+     * @deny (get) User with UID 'user456' cannot read progress document with userId 'user123'.
+     * @allow (update) User with UID 'user123' can update their own progress document.
+     * @deny (update) User with UID 'user456' cannot update progress document with userId 'user123'.
+     * @allow (delete) User with UID 'user123' can delete their own progress document.
+     * @deny (delete) User with UID 'user456' cannot delete progress document with userId 'user123'.
+     * @principle Enforces document ownership for all operations within the user's data tree.
+     */
+    match /users/{userId}/progress/{progressId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures coding module content.
+     * @path /coding_modules/{moduleId}
+     * @allow (get) Any user can read coding module content.
+     * @deny (create) No user can create a coding module without proper authorization.
+     * @deny (update) No user can update a coding module without proper authorization.
+     * @deny (delete) No user can delete a coding module without proper authorization.
+     * @principle Public read access with restricted write access.
+     */
+    match /coding_modules/{moduleId} {
+      allow get, list: if true;
+      allow create, update, delete: if false; // TODO: Add admin/teacher role validation once roles are defined.
+    }
+
+    /**
+     * @description Secures AI module content.
+     * @path /ai_modules/{aiModuleId}
+     * @allow (get) Any user can read AI module content.
+     * @deny (create) No user can create an AI module without proper authorization.
+     * @deny (update) No user can update an AI module without proper authorization.
+     * @deny (delete) No user can delete an AI module without proper authorization.
+     * @principle Public read access with restricted write access.
+     */
+    match /ai_modules/{aiModuleId} {
+      allow get, list: if true;
+      allow create, update, delete: if false; // TODO: Add admin/teacher role validation once roles are defined.
+    }
+
+    /**
+     * @description Secures forum posts.
+     * @path /forum_posts/{postId}
+     * @allow (get) Any user can read forum posts.
+     * @allow (create) Any authenticated user can create a forum post.
+     * @deny (update) Only the author can update the forum post.
+     * @deny (delete) Only the author can delete the forum post.
+     * @principle Public read access, authenticated user can create, author can update/delete.
+     */
+    match /forum_posts/{postId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.userId); // Ensures doc exists and user is owner
+      allow delete: if isExistingOwner(resource.data.userId); // Ensures doc exists and user is owner
+    }
+  }
+
+  // Helper functions
+  function isSignedIn() {
+    return request.auth != null;
+  }
+
+  function isOwner(userId) {
+    return request.auth.uid == userId;
+  }
+
+  function isExistingOwner(userId) {
+    return isSignedIn() && isOwner(userId) && resource != null;
+  }
+}

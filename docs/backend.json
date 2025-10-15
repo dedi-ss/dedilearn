@@ -1,0 +1,267 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the CodeAI Academy platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "User's full name."
+        },
+        "role": {
+          "type": "string",
+          "description": "User's role (e.g., student, teacher)."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "fullName",
+        "role"
+      ]
+    },
+    "CodingModule": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CodingModule",
+      "type": "object",
+      "description": "Represents a coding module within the CodeAI Academy platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the coding module."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the coding module."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the coding module."
+        },
+        "content": {
+          "type": "string",
+          "description": "The text content of the module."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "content"
+      ]
+    },
+    "AiModule": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AiModule",
+      "type": "object",
+      "description": "Represents an AI module within the CodeAI Academy platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AI module."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the AI module."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the AI module."
+        },
+        "content": {
+          "type": "string",
+          "description": "The text content of the module."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "content"
+      ]
+    },
+    "UserProgress": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProgress",
+      "type": "object",
+      "description": "Represents a user's progress in a specific module.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user progress entry."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N UserProgress)"
+        },
+        "moduleId": {
+          "type": "string",
+          "description": "Reference to either CodingModule or AiModule. (Relationship: CodingModule/AiModule 1:N UserProgress)"
+        },
+        "moduleType": {
+          "type": "string",
+          "description": "Type of module ('coding' or 'ai')."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Indicates if the module is completed."
+        },
+        "lastAccessed": {
+          "type": "string",
+          "description": "Timestamp of last access.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "moduleId",
+        "moduleType",
+        "completed",
+        "lastAccessed"
+      ]
+    },
+    "ForumPost": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ForumPost",
+      "type": "object",
+      "description": "Represents a post in the community forum.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the forum post."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N ForumPost)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the forum post."
+        },
+        "content": {
+          "type": "string",
+          "description": "Content of the forum post."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the post was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "content",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. The 'userId' parameter is the Firebase Auth UID. UserProgress is stored as a subcollection.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/coding_modules/{moduleId}",
+        "definition": {
+          "entityName": "CodingModule",
+          "schema": {
+            "$ref": "#/backend/entities/CodingModule"
+          },
+          "description": "Stores coding module content.  Administrators or teachers are authorized to create, read, update, and delete these documents.",
+          "params": [
+            {
+              "name": "moduleId",
+              "description": "Unique identifier for the coding module."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/ai_modules/{aiModuleId}",
+        "definition": {
+          "entityName": "AiModule",
+          "schema": {
+            "$ref": "#/backend/entities/AiModule"
+          },
+          "description": "Stores AI module content. Administrators or teachers are authorized to create, read, update, and delete these documents.",
+          "params": [
+            {
+              "name": "aiModuleId",
+              "description": "Unique identifier for the AI module."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/progress/{progressId}",
+        "definition": {
+          "entityName": "UserProgress",
+          "schema": {
+            "$ref": "#/backend/entities/UserProgress"
+          },
+          "description": "Stores user progress for each module.  Only the user (identified by 'userId') can read/write their own progress. 'moduleId' refers to either a CodingModule or an AiModule.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            },
+            {
+              "name": "progressId",
+              "description": "Unique identifier for the user progress entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/forum_posts/{postId}",
+        "definition": {
+          "entityName": "ForumPost",
+          "schema": {
+            "$ref": "#/backend/entities/ForumPost"
+          },
+          "description": "Stores forum posts. Any authenticated user can create a post. Security rules can control who can edit/delete posts (e.g., only the author or admins).",
+          "params": [
+            {
+              "name": "postId",
+              "description": "Unique identifier for the forum post."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability for the CodeAI Academy application. User data is stored in a dedicated collection, enabling easy management of user profiles and roles. Coding and AI modules are stored in separate collections to accommodate different types of learning content. User progress is tracked within each user's document, providing a clear view of individual student performance. The community forum uses a top-level collection for posts, ensuring accessibility and discoverability.\n\nTo achieve Authorization Independence, denormalization is employed for collaborative data (though not explicitly required in the initial schema).  If collaborative coding projects were to be introduced, the user 'role' information would be denormalized into project documents, eliminating the need for `get()` calls in security rules.\n\nThe structure supports required QAPs by:\n\n*   Segregation:  Different data types (user profiles, modules, forum posts) are stored in separate collections, allowing for distinct security rules tailored to each data type.\n*   Path-Based Ownership: User-specific data (like UserProgress) is stored under the `/users/{userId}` path, simplifying ownership-based security rules.  If collaborative features were added (hypothetically, a 'group projects' feature), a membership map (`members: {uid: role}`) within the project document would be used to manage access, with the user's role denormalized from the `/users/{userId}` document for authorization independence."
+  }
+}
