@@ -1,9 +1,7 @@
 
 import Link from "next/link";
-import Image from "next/image";
 import { MainNav } from "@/components/main-nav";
 import { UserNav } from "@/components/user-nav";
-import { Search } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -11,8 +9,8 @@ import {
 } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { SearchInput } from "@/components/search-input";
+import { DssLogo } from "@/components/dss-logo";
 
 
 export default function AppLayout({
@@ -20,7 +18,6 @@ export default function AppLayout({
 }: {
   children: React.ReactNode
 }) {
-  const logo = PlaceHolderImages.find(p => p.id === 'app-logo');
   return (
       <div className="flex min-h-screen w-full flex-col">
         <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
@@ -29,8 +26,8 @@ export default function AppLayout({
               href="/dashboard"
               className="flex items-center gap-2 text-lg font-semibold md:text-base"
             >
-              {logo && <Image src={logo.imageUrl} alt="Dedi Learn" width={128} height={36} data-ai-hint={logo.imageHint} className="h-9 w-auto"/>}
-              <span className="sr-only">Dedi Learn</span>
+              <DssLogo className="h-9 w-auto"/>
+              <span className="sr-only">DSS</span>
             </Link>
             <MainNav />
           </nav>
@@ -51,8 +48,8 @@ export default function AppLayout({
                   href="/dashboard"
                   className="flex items-center gap-2 text-lg font-semibold"
                 >
-                  {logo && <Image src={logo.imageUrl} alt="Dedi Learn" width={128} height={36} data-ai-hint={logo.imageHint} className="h-9 w-auto"/>}
-                  <span className="sr-only">Dedi Learn</span>
+                  <DssLogo className="h-9 w-auto"/>
+                  <span className="sr-only">DSS</span>
                 </Link>
                 <MainNav />
               </nav>
