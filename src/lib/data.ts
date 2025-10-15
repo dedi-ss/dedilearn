@@ -101,45 +101,56 @@ export const chartData = [
 export const completionOverviewData = [
     { name: 'Coding', value: 3, fill: 'var(--color-Coding)' },
     { name: 'AI', value: 2, fill: 'var(--color-AI)' },
+    { name: 'TKJ', value: 1, fill: 'var(--color-TKJ)' },
 ];
 
 
-export const communityPosts = [
+export type CommunityPost = {
+  id: string;
+  author: string;
+  avatar: string;
+  title: string;
+  timestamp: string;
+  replies: number;
+  content: string;
+};
+
+export const communityPosts: CommunityPost[] = [
   {
     id: "post1",
     author: "Alex",
     avatar: "https://picsum.photos/seed/301/40/40",
-    title: "Having trouble with Python function scope",
-    timestamp: "2 hours ago",
+    title: "Mengalami kesulitan dengan scope fungsi Python",
+    timestamp: "2 jam yang lalu",
     replies: 5,
-    content: "I'm trying to modify a global variable from within a function, but it's not working as expected. Can anyone explain why and suggest a solution? Here's my code snippet..."
+    content: "Saya mencoba mengubah variabel global dari dalam sebuah fungsi, tetapi tidak berfungsi seperti yang diharapkan. Adakah yang bisa menjelaskan alasannya dan menyarankan solusi? Ini potongan kode saya..."
   },
   {
     id: "post2",
     author: "Brenda",
     avatar: "https://picsum.photos/seed/302/40/40",
-    title: "What are some cool applications of Explainable AI (XAI)?",
-    timestamp: "5 hours ago",
+    title: "Apa saja aplikasi keren dari Explainable AI (XAI)?",
+    timestamp: "5 jam yang lalu",
     replies: 12,
-    content: "We just covered XAI in the AI module, and I'm fascinated by the concept. What are some real-world examples where XAI is making a difference? Especially in fields like healthcare or finance."
+    content: "Kami baru saja membahas XAI di modul AI, dan saya terpesona dengan konsepnya. Apa saja contoh nyata di mana XAI membuat perbedaan? Terutama di bidang seperti kesehatan atau keuangan."
   },
   {
     id: "post3",
     author: "Charlie",
     avatar: "https://picsum.photos/seed/303/40/40",
-    title: "Project Idea: Text-based adventure game with a twist",
-    timestamp: "1 day ago",
+    title: "Ide Proyek: Game petualangan berbasis teks dengan sentuhan unik",
+    timestamp: "1 hari yang lalu",
     replies: 8,
-    content: "I'm starting the 'Real-World Problem Solving' final project and thinking of creating a text-based adventure game. I want to add a unique feature but I'm stuck for ideas. Anyone want to brainstorm?"
+    content: "Saya memulai proyek akhir 'Pemecahan Masalah Dunia Nyata' dan berpikir untuk membuat game petualangan berbasis teks. Saya ingin menambahkan fitur unik tetapi kehabisan ide. Ada yang mau bertukar pikiran?"
   },
     {
     id: "post4",
     author: "Dana",
     avatar: "https://picsum.photos/seed/304/40/40",
-    title: "How to handle API rate limits in my AI-powered app?",
-    timestamp: "2 days ago",
+    title: "Bagaimana cara menangani batas tarif API di aplikasi bertenaga AI saya?",
+    timestamp: "2 hari yang lalu",
     replies: 3,
-    content: "For the final AI project, I'm using an external API, but I keep hitting the rate limit during testing. What are some best practices for handling this? Caching? Backoff strategies?"
+    content: "Untuk proyek AI terakhir, saya menggunakan API eksternal, tetapi saya terus mencapai batas tarif saat pengujian. Apa saja praktik terbaik untuk menanganinya? Caching? Strategi backoff?"
   }
 ];
 
@@ -152,6 +163,6 @@ export const studentData = [
   { id: 6, name: 'Fitriani', score: 95, status: 'Selesai' },
   { id: 7, name: 'Gilang Ramadhan', score: null, status: 'Belum Selesai' },
   { id: 8, name: 'Heru Wibowo', score: 81, status: 'Selesai' },
-  { id: 9, name: 'Indah Permata', score: 76, status: 'Selesai' },
+  { id: 9, 'name': 'Indah Permata', score: 76, status: 'Selesai' },
   { id: 10, name: 'Joko Susilo', score: 90, status: 'Selesai' },
 ];
